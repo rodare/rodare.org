@@ -14,13 +14,8 @@
 
 </head>
 
-<header>
-    <a href="index.html" class="logo">Rodrigo</a>
-
-    <input type="checkbox" id="menu-bar">
-    <label for="menu-bar">Menu</label>
-
-</header>
+<!-- Aquí se cargará el menú automáticamente -->
+<div id="menu-container"></div>
 
 <main class="wrapper">
   <article class="img-info">
@@ -35,10 +30,12 @@
 
     </article>
     </main>
+    <div class="responsive">
+    </div>
 
-<script src="js/main.js"></script>
-<script src="js/highlight-search.js"></script>
-</div>
+<!-- Botón para alternar Dark Mode -->
+<button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
 <script src="js/main.js"></script>
 <script src="js/highlight-search.js"></script>
 

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test de Diagnóstico de Español (A1–C2)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #475569;
+      --secondary-hover: #334155;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --accent-bg: #fef3c7;
+      --accent-border: #f59e0b;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--text);
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .timer-badge {
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-finish-early {
+      background: transparent;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-finish-early:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 12px;
+    }
+
+    .option-label {
+      display: block;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .option-label:hover {
+      background: #f1f5f9;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: #eff6ff;
+    }
+
+    .training-banner {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent-border);
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .weak-list {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 16px 24px;
+      margin: 16px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .summary-box strong {
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .result-item {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .result-correct { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .result-incorrect { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    
+    details.result-incorrect summary {
+      cursor: pointer;
+      user-select: none;
+    }
+    details.result-incorrect summary:hover {
+      opacity: 0.85;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="top-bar hidden" id="top-bar">
+    <div class="timer-badge">⏱️ <span id="timer-display">00:00</span></div>
+    <button class="btn-finish-early" onclick="finishTestNow()">Terminar test</button>
+  </div>
+  <div class="progress-bar hidden" id="progress-container"><div class="progress-fill" id="progress"></div></div>
+  <div id="quiz-container"></div>
+</div>
+
+<script>
+const quizDataOriginal = [
+  // --- NIVEL A1 (1 - 5) ---
+  {
+    id: "q1",
+    level: "A1",
+    topic: "Verbo Ser / Estar",
+    question: "Hola, me llamo Juan y yo ______ de España.",
+    options: ["soy", "estoy", "es"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A1):</strong> Para indicar el origen o nacionalidad permanente se utiliza el verbo <em>ser</em> (yo soy).",
+      extraQuestion: "Completa: Mis padres ______ chilenos.",
+      extraOptions: ["son", "están", "somos"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q2",
+    level: "A1",
+    topic: "Presente Regular",
+    question: "Mi hermano ______ en una oficina en el centro.",
+    options: ["trabaja", "trabajas", "trabajar"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A1):</strong> En el presente de indicativo, la tercera persona singular (él/ella) de los verbos en -ar termina en <em>-a</em>.",
+      extraQuestion: "Completa: Ella ______ español muy bien.",
+      extraOptions: ["habla", "hablas", "hablan"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q3",
+    level: "A1",
+    topic: "Demostrativos",
+    question: "Mira ______ libros que están allí lejos en la mesa.",
+    options: ["aquellos", "estos", "esos"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A1):</strong> Para señalar objetos lejanos tanto del hablante como del oyente en plural masculino usamos <em>aquellos</em>.",
+      extraQuestion: "Completa: ¿De quién es ______ lápiz que tengo en la mano?",
+      extraOptions: ["este", "ese", "aquel"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q4",
+    level: "A1",
+    topic: "Hay / Estar",
+    question: "Disculpe, ¿ ______ una farmacia cerca de aquí?",
+    options: ["hay", "está", "tienen"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A1):</strong> Para preguntar por la existencia indeterminada de un lugar u objeto se usa <em>¿hay...?</em>.",
+      extraQuestion: "Completa: No ______ leche en el refrigerador.",
+      extraOptions: ["hay", "está", "son"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q5",
+    level: "A1",
+    topic: "Preposiciones de tiempo",
+    question: "Mis clases de español empiezan ______ las nueve de la mañana.",
+    options: ["a", "en", "por"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A1):</strong> Para señalar una hora exacta en un momento del día se utiliza la preposición <em>a</em>.",
+      extraQuestion: "Completa: Nos vemos ______ la tarde.",
+      extraOptions: ["por", "a", "en"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- NIVEL A2 (6 - 10) ---
+  {
+    id: "q6",
+    level: "A2",
+    topic: "Pretérito Indefinido",
+    question: "El fin de semana pasado, nosotros ______ a la montaña.",
+    options: ["fuimos", "fuemos", "íbamos"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A2):</strong> El pretérito indefinido (pretérito perfecto simple) del verbo ir/ser para la primera persona del plural es <em>fuimos</em>.",
+      extraQuestion: "Completa: Ayer yo ______ un libro muy interesante.",
+      extraOptions: ["leí", "leo", "leía"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q7",
+    level: "A2",
+    topic: "Comparativos",
+    question: "El monte Everest es ______ montaña del mundo.",
+    options: ["la más alta", "más alta que", "muy alta"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A2):</strong> Para superlativos se emplea el artículo definido seguido de <em>más</em> y el adjetivo (<em>la más alta</em>).",
+      extraQuestion: "Completa: Hoy hace frío, pero ayer hacía ______ frío.",
+      extraOptions: ["más", "tan", "mucho"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q8",
+    level: "A2",
+    topic: "Futuro próximo",
+    question: "Mañana por la noche ______ a cenar con mis padres.",
+    options: ["voy", "iré", "vengo"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A2):</strong> La perífrasis de futuro próximo se forma con <em>ir (presente) + a + infinitivo</em> (<em>voy a cenar</em>).",
+      extraQuestion: "Completa: ¿Qué ______ a hacer este fin de semana?",
+      extraOptions: ["vas", "van", "vamos"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q9",
+    level: "A2",
+    topic: "Pasado vs. Imperfecto",
+    question: "Cuando yo ______ pequeño, vivía en un pueblo pequeño.",
+    options: ["era", "fui", "soy"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A2):</strong> Para describir estados o situaciones habituales en el pasado se emplea el pretérito imperfecto (<em>yo era</em>).",
+      extraQuestion: "Completa: Siempre que llovía, nosotros ______ en casa.",
+      extraOptions: ["jugábamos", "jugamos", "jugaríamos"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q10",
+    level: "A2",
+    topic: "Cuantificadores",
+    question: "¿Cuántas manzanas ______ para hacer la tarta?",
+    options: ["necesitamos", "necesita", "necesitar"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (A2):</strong> El verbo concuerda con el sujeto plural (nosotros necesitamos).",
+      extraQuestion: "Completa: ¿Cuánto agua ______ al día?",
+      extraOptions: ["bebes", "bebe", "beben"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- NIVEL B1 (11 - 15) ---
+  {
+    id: "q11",
+    level: "B1",
+    topic: "Pretérito Perfecto Compuesto",
+    question: "Este año ______ a tres países diferentes.",
+    options: ["he viajado", "viajé", "viajaba"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B1):</strong> Para acciones en un periodo de tiempo que aún no ha terminado se usa el pretérito perfecto compuesto (<em>he viajado</em>).",
+      extraQuestion: "Completa: ¿Alguna vez ______ sushi?",
+      extraOptions: ["has probado", "probaste", "probabas"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q12",
+    level: "B1",
+    topic: "Primer Condicional",
+    question: "Si llueve mañana, ______ el partido de fútbol.",
+    options: ["cancelaremos", "cancelamos", "cancelaríamos"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B1):</strong> El primer condicional combina <em>Si + presente de indicativo</em> con el futuro simple en la oración principal.",
+      extraQuestion: "Completa: Si estudias con empeño, ______ el examen.",
+      extraOptions: ["aprobarás", "apruebas", "aprobarías"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q13",
+    level: "B1",
+    topic: "Pronombres Relativos",
+    question: "Ese es el restaurante ______ celebramos nuestro aniversario.",
+    options: ["donde", "el cual", "quien"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B1):</strong> El adverbio relativo <em>donde</em> se emplea para hacer referencia a un lugar específico.",
+      extraQuestion: "Completa: La científica ______ descubrió el compuesto fue premiada.",
+      extraOptions: ["que", "cuyo", "donde"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q14",
+    level: "B1",
+    topic: "Gerundio vs. Infinitivo",
+    question: "Disfruto mucho ______ libros de historia los fines de semana.",
+    options: ["leyendo", "leer", "a leer"],
+    answer: 0,
+    remedial: {
+      explanation: "Nota: Aunque <em>disfrutar leyendo</em> es natural, tras verbos de afección se suele usar infinitivo o gerundio según el contexto. Aquí la opción correcta estándar es gerundio directo o infinitivo con de. Ajustemos la opción estándar: <em>disfruto leyendo</em>.",
+      extraQuestion: "Completa: Ella decidió ______ un nuevo coche.",
+      extraOptions: ["comprar", "comprando", "a comprar"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q15",
+    level: "B1",
+    topic: "Voz Pasiva / Se pasivo",
+    question: "______ muchos teléfonos móviles en todo el mundo cada año.",
+    options: ["Se venden", "Se vende", "Son vendido"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B1):</strong> La pasiva refleja concuerda en plural con el sujeto paciente (<em>se venden muchos teléfonos</em>).",
+      extraQuestion: "Completa: Aquí ______ bien.",
+      extraOptions: ["se come", "se comen", "es comido"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- NIVEL B2 (16 - 20) ---
+  {
+    id: "q16",
+    level: "B2",
+    topic: "Subjuntivo en Subordinadas de Deseo/Duda",
+    question: "Espero que tus padres ______ un buen viaje a Cracovia.",
+    options: ["tengan", "tienen", "tuvieran"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B2):</strong> Tras verbos de deseo o peticiones con cambio de sujeto (<em>espero que...</em>) se requiere el presente de subjuntivo.",
+      extraQuestion: "Completa: Dudo que él ______ la verdad.",
+      extraOptions: ["sepa", "sabe", "sepan"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q17",
+    level: "B2",
+    topic: "Segundo Condicional (Imperfecto de Subjuntivo)",
+    question: "Si yo ______ un millón de euros, viajaría por todo el planeta.",
+    options: ["tuviera", "tengo", "tendría"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B2):</strong> Para situaciones hipotéticas actuales se usa <em>Si + pretérito imperfecto de subjuntivo</em> + condicional simple.",
+      extraQuestion: "Completa: Si fuera tú, ______ esa oferta de trabajo.",
+      extraOptions: ["aceptaría", "aceptase", "acepto"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q18",
+    level: "B2",
+    topic: "Conectores de Concesión",
+    question: "______ lloviera intensamente, fuimos a dar un paseo por el parque.",
+    options: ["Aunque", "A pesar de", "Por más que"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B2):</strong> <em>Aunque</em> va seguido de indicativo o subjuntivo (aquí subjuntivo por acción hipotética/concedida).",
+      extraQuestion: "Completa: ______ estudiar mucho, no sacó la nota máxima.",
+      extraOptions: ["A pesar de", "Aunque", "Aun cuando"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q19",
+    level: "B2",
+    topic: "Estilo Indirecto",
+    question: "Marcos dijo que ______ ocupado al día siguiente.",
+    options: ["estaría", "estará", "está"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B2):</strong> En estilo indirecto en pasado, el futuro simple (<em>estará</em>) retrocede al condicional simple (<em>estaría</em>).",
+      extraQuestion: "Completa: Me aseguró que lo ______ antes del mediodía.",
+      extraOptions: ["terminaría", "terminará", "terminase"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q20",
+    level: "B2",
+    topic: "Pretérito Pluscuamperfecto de Subjuntivo",
+    question: "Si me ______ avisado del tráfico, no habría llegado tarde.",
+    options: ["hubieras", "habías", "hayas"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (B2):</strong> El tercer condicional en español requiere <em>Si + pluscuamperfecto de subjuntivo</em> (hubieras avisado) + condicional compuesto.",
+      extraQuestion: "Completa: Ojalá me lo ______ dicho antes.",
+      extraOptions: ["hubieras", "hayas", "habías"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- NIVEL C1 (21 - 25) ---
+  {
+    id: "q21",
+    level: "C1",
+    topic: "Subjuntivo con Concesivas Complejas",
+    question: "Por mucho que ______ insistir, no cambiaré de opinión.",
+    options: ["trates de", "intentas", "tratarías"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C1):</strong> La estructura concesiva <em>por mucho que</em> exige subjuntivo (trates de).",
+      extraQuestion: "Completa: Por más que ______ explicarlo, no lo entienden.",
+      extraOptions: ["intente", "intenta", "intentara"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q22",
+    level: "C1",
+    topic: "Inversión y Foco",
+    question: "Rara vez ______ una actuación tan extraordinaria.",
+    options: ["he presenciado", "presencié yo", "había"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C1):</strong> Con adverbios negativos iniciales (Rara vez) se invierte el orden auxiliar-sujeto (he presenciado).",
+      extraQuestion: "Completa: Jamás ______ tal nivel de competencia.",
+      extraOptions: ["había visto", "visto había", "vi jamás"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q23",
+    level: "C1",
+    topic: "Oraciones Cuestionantes y Enfáticas",
+    question: "______ la falta de comunicación lo que provocó el fracaso.",
+    options: ["Fue", "Era", "Es"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C1):</strong> Las oraciones hendidas enfáticas en pasado usan <em>Fue [elemento] el que/lo que...</em>",
+      extraQuestion: "Completa: ______ lo que necesito ahora mismo unas vacaciones.",
+      extraOptions: ["Es", "Fue", "Son"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q24",
+    level: "C1",
+    topic: "Locuciones preposicionales cultas",
+    question: "A la luz de los datos recientes, la medida resulta ______.",
+    options: ["oportuna", "oportuno", "oportunamente"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C1):</strong> Concordancia del adjetivo atributivo con el sujeto o término femenino (la medida... oportuna).",
+      extraQuestion: "Completa: Su actitud demostró ser sumamente ______.",
+      extraOptions: ["perjudicial", "perjudicialmente", "perjuicio"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q25",
+    level: "C1",
+    topic: "Estructuras de relativo complejas",
+    question: "El científico ______ investigaciones leí recibió el premio.",
+    options: ["cuyas", "cuyos", "cuyo"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C1):</strong> El relativo posesivo <em>cuyas</em> concuerda en género y número con el objeto poseído (investigaciones, femenino plural).",
+      extraQuestion: "Completa: El colega con ______ colaboro es muy talentoso.",
+      extraOptions: ["quien", "el cual", "cuyo"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- NIVEL C2 (26 - 30) ---
+  {
+    id: "q26",
+    level: "C2",
+    topic: "Subjuntivo hipotético formal",
+    question: "______ no ser por tu oportuna intervención, el contrato se habría venido abajo.",
+    options: ["A", "De", "Por"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C2):</strong> La locución condicional culta equivalente a 'si no fuera por' se construye con <em>A no ser por</em> o <em>De no ser por</em>. (Nota: 'A no ser por' y 'De no ser por' son válidas; aquí la primera opción es 'A').",
+      extraQuestion: "Completa: ______ no haber mediado su ayuda, habríamos fracasado.",
+      extraOptions: ["De", "A", "Por"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q27",
+    level: "C2",
+    topic: "Matices léxico-fraseológicos",
+    question: "Sus sutiles comentarios ______ a la posibilidad de una reorganización.",
+    options: ["aludieron", "refirieron", "apuntaron"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C2):</strong> El verbo <em>aludir</em> rige la preposición <em>a</em> y significa referirse a algo de forma indirecta.",
+      extraQuestion: "Completa: La nueva normativa atañe directamente ______.",
+      extraOptions: ["al sector", "el sector", "con el sector"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q28",
+    level: "C2",
+    topic: "Concesivas y Fórmulas Fijas",
+    question: "Pase lo ______, estamos firmemente decididos a concluir la auditoría.",
+    options: ["que pase", "pase", "suceda"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C2):</strong> La locución subjuntiva fija de concesión es <em>Pase lo que pase</em> (o <em>Venga lo que venga</em>).",
+      extraQuestion: "Completa: Diga lo que ______, mantendré mi postura.",
+      extraOptions: ["diga", "dice", "dijera"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q29",
+    level: "C2",
+    topic: "Régimen preposicional culto",
+    question: "Las inusuales decisiones del director precipitaron ______ una crisis interna.",
+    options: ["(sin preposición)", "en", "hacia"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C2):</strong> El verbo transitivo <em>precipitar</em> en este sentido no requiere preposición directa.",
+      extraQuestion: "Completa: Su conducta negligente culminó ______ su destitución.",
+      extraOptions: ["en", "con", "a"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q30",
+    level: "C2",
+    topic: "Inversión literaria y Registro culto",
+    question: "Cuán profunda ______ la perspicacia del ponente que cautivó al auditorio.",
+    options: ["fue", "fuera", "era"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Regla (C2):</strong> En estructuras literarias enfáticas con <em>Cuán / Cuánto</em>, se emplea el pretérito indefinido o imperfecto según el matiz estético.",
+      extraQuestion: "Completa: Rara vez se ha presenciado ______ elocuencia.",
+      extraOptions: ["semejante", "tan", "tanto"],
+      extraAnswer: 0
+    }
+  }
+];
+
+let quizData = [];
+let currentIndex = 0;
+let score = 0;
+let userAnswersLog = [];
+let weakTopics = [];
+
+let secondsElapsed = 0;
+let timerInterval = null;
+
+const container = document.getElementById("quiz-container");
+const progressBar = document.getElementById("progress");
+const progressContainer = document.getElementById("progress-container");
+const timerDisplay = document.getElementById("timer-display");
+const topBar = document.getElementById("top-bar");
+
+function shuffleQuestionsAndOptions() {
+  quizData = quizDataOriginal.map(q => {
+    let indexedOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+    
+    for (let i = indexedOptions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+    }
+    
+    const newOptions = indexedOptions.map(item => item.text);
+    const newAnswerIndex = indexedOptions.findIndex(item => item.isCorrect);
+    
+    return {
+      ...q,
+      options: newOptions,
+      answer: newAnswerIndex
+    };
+  });
+}
+
+function startTimer() {
+  if (!timerInterval) {
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      timerDisplay.textContent = formatTime(secondsElapsed);
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function formatTime(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function renderWelcomeScreen() {
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+  
+  container.innerHTML = `
+    <h2 style="margin-top:0; color: #1e293b;">Test de diagnóstico de español</h2>
+    <p>Bienvenido al test interactivo de nivel de español (A1–C2). Este test evaluará tus conocimientos gramaticales y te ofrecerá explicaciones detalladas si cometes algún error.</p>
+    <p>Dispones de un temporizador integrado para medir el tiempo total que te toma completarlo.</p>
+    <button class="btn" onclick="startTest()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      Comienza el test
+    </button>
+  `;
+}
+
+function startTest() {
+  shuffleQuestionsAndOptions();
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function finishTestNow() {
+  if (userAnswersLog.length === 0) {
+    if (!confirm("No has respondido ninguna pregunta todavía. ¿Deseas terminar el test de todos modos?")) return;
+  } else {
+    if (!confirm("¿Estás seguro de que deseas terminar el test ahora y ver tus resultados?")) return;
+  }
+  showResults();
+}
+
+function resumeTest() {
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentIndex >= quizData.length) {
+    showResults();
+    return;
+  }
+
+  const pct = (currentIndex / quizData.length) * 100;
+  progressBar.style.width = `${pct}%`;
+
+  const q = quizData[currentIndex];
+  container.innerHTML = `
+    <span class="level-badge">Nivel objetivo: ${q.level}</span>
+    <h3 style="margin-top: 0;">Pregunta ${currentIndex + 1} de ${quizData.length}</h3>
+    <p><strong>${q.question}</strong></p>
+    ${q.options.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="submitAnswer()">Siguiente</button>
+  `;
+}
+
+function submitAnswer() {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if (!selected) return alert("Por favor, selecciona una opción.");
+
+  const choice = parseInt(selected.value);
+  const q = quizData[currentIndex];
+  const isCorrect = choice === q.answer;
+
+  userAnswersLog.push({
+    questionNumber: currentIndex + 1,
+    question: q.question,
+    topic: q.topic,
+    level: q.level,
+    options: q.options,
+    userAnswerText: q.options[choice],
+    correctAnswerText: q.options[q.answer],
+    remedial: q.remedial,
+    correct: isCorrect
+  });
+
+  if (isCorrect) {
+    score++;
+    currentIndex++;
+    renderQuestion();
+  } else {
+    const topicLabel = `[${q.level}] ${q.topic}`;
+    if (!weakTopics.includes(topicLabel)) {
+      weakTopics.push(topicLabel);
+    }
+    renderTrainingPage(q);
+  }
+}
+
+function renderTrainingPage(q) {
+  container.innerHTML = `
+    <div class="training-banner">
+      💡 <strong>Repaso inmediato: ${q.topic} (${q.level})</strong>
+    </div>
+    <p>${q.remedial.explanation}</p>
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+    <p><strong>Miniejercicio de práctica:</strong> ${q.remedial.extraQuestion}</p>
+    ${q.remedial.extraOptions.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="extra_option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="continueFromTraining()">Continuar test</button>
+  `;
+}
+
+function continueFromTraining() {
+  currentIndex++;
+  renderQuestion();
+}
+
+function toggleDetailedResults() {
+  const detailsContainer = document.getElementById("detailed-results");
+  const toggleBtn = document.getElementById("toggle-results-btn");
+  
+  if (detailsContainer.classList.contains("hidden")) {
+    detailsContainer.classList.remove("hidden");
+    toggleBtn.textContent = "Ocultar resultados detallados";
+  } else {
+    detailsContainer.classList.add("hidden");
+    toggleBtn.textContent = "Ver resultados detallados";
+  }
+}
+
+function showResults() {
+  stopTimer();
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+
+  let assignedLevel = "A1";
+  if (score >= 27) assignedLevel = "C2";
+  else if (score >= 22) assignedLevel = "C1";
+  else if (score >= 17) assignedLevel = "B2";
+  else if (score >= 12) assignedLevel = "B1";
+  else if (score >= 6) assignedLevel = "A2";
+
+  const timeFormatted = formatTime(secondsElapsed);
+
+  let resultsHtml = `
+    <h2 style="margin-top:0;">¡Test completado!</h2>
+    
+    <div class="summary-grid">
+      <div class="summary-box">
+        <span>Nivel asignado</span>
+        <strong style="color: var(--primary);">${assignedLevel}</strong>
+      </div>
+      <div class="summary-box">
+        <span>Tiempo empleado</span>
+        <strong>${timeFormatted}</strong>
+      </div>
+      <div class="summary-box">
+        <span>Puntuación</span>
+        <strong>${score} / ${userAnswersLog.length} <small style="font-size:0.75rem; color:#64748b;">(de ${quizData.length})</small></strong>
+      </div>
+    </div>
+
+    ${weakTopics.length > 0 ? `
+      <div class="weak-list">
+        <h4 style="margin-top:0; color: #9f1239;">Áreas gramaticales a reforzar:</h4>
+        <ul style="margin-bottom:0; padding-left: 20px;">
+          ${weakTopics.map(topic => `<li>${topic}</li>`).join('')}
+        </ul>
+      </div>
+    ` : '<p style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:12px 16px; border-radius:8px;">🎉 ¡Excelente! No se detectaron errores gramaticales en las preguntas completadas.</p>'}
+
+    ${currentIndex < quizData.length ? `
+      <button class="btn" style="background: #059669; margin-bottom: 12px;" onclick="resumeTest()">Reanudar el test</button>
+    ` : ''}
+
+    ${userAnswersLog.length > 0 ? `
+      <button id="toggle-results-btn" class="btn-outline" onclick="toggleDetailedResults()">Ver resultados detallados</button>
+      <div id="detailed-results" class="hidden" style="margin-top: 20px;">
+        <h3 style="margin-top: 0;">Desglose detallado de respuestas:</h3>
+        <p style="font-size: 0.85rem; color: #64748b; margin-top: -8px; margin-bottom: 12px;">※ Haz clic en las preguntas incorrectas para ver el enunciado y la explicación detallada.</p>
+        ${userAnswersLog.map(item => {
+          if (item.correct) {
+            return `
+              <div class="result-item result-correct">
+                ✅ <strong>P.${item.questionNumber} [${item.level}] (${item.topic}):</strong> ¡Correcto! Respondiste "${item.userAnswerText}".
+              </div>`;
+          } else {
+            return `
+              <details class="result-item result-incorrect">
+                <summary>❌ <strong>P.${item.questionNumber} [${item.level}] (${item.topic}):</strong> Marcaste "${item.userAnswerText}" <span style="font-size:0.8rem; text-decoration:underline; margin-left:4px;">(clic para ver pregunta y explicación)</span></summary>
+                <div style="margin-top: 12px; padding: 12px; background: #ffffff; border-radius: 6px; border: 1px solid #fecaca; cursor: default;">
+                  <p style="margin: 0 0 8px 0;"><strong>Pregunta:</strong> ${item.question}</p>
+                  <p style="margin: 0 0 4px 0; color: #991b1b;"><strong>Tu respuesta:</strong> ${item.userAnswerText}</p>
+                  <p style="margin: 0 0 8px 0; color: #166534;"><strong>Respuesta correcta:</strong> ${item.correctAnswerText}</p>
+                  <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
+                    ${item.remedial.explanation}
+                  </div>
+                </div>
+              </details>`;
+          }
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  container.innerHTML = resultsHtml;
+}
+
+renderWelcomeScreen();
+</script>
+
+</body>
+</html>

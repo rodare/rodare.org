@@ -1,3 +1,37 @@
+document.addEventListener("DOMContentLoaded", function() {
+  fetch("menu.html")
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("No se pudo cargar el archivo del menú.");
+      }
+      return response.text();
+    })
+    .then(data => {
+      const container = document.getElementById("menu-container");
+      container.innerHTML = data;
+
+      // Esto es lo que evita que pierdas las banderas o scripts internos:
+      // Extrae y vuelve a disparar los <script> que vienen dentro de menu.html
+      const scripts = container.querySelectorAll("script");
+      scripts.forEach(oldScript => {
+        const newScript = document.createElement("script");
+        Array.from(oldScript.attributes).forEach(attr => {
+          newScript.setAttribute(attr.name, attr.value);
+        });
+        if (oldScript.src) {
+          newScript.src = oldScript.src;
+        } else {
+          newScript.textContent = oldScript.textContent;
+        }
+        oldScript.parentNode.replaceChild(newScript, oldScript);
+      });
+    })
+    .catch(error => {
+      console.error("Error al cargar el menú:", error);
+    });
+});
+
+
 $(document).ready(function(){
    $(".read").click(function(){
       $(this).prev().toggle();
@@ -11,223 +45,155 @@ $(document).ready(function(){
    });
 });
 
-function courseLevel(){
-          var a= document.getElementById("input").value;
-              if(a==="select course"){
-            var arr=["select level"];
-              }
-              else if(a==="Spanish"){
-            var arr=["select level","A1(iniciación)", "A2(básico)", "B1(intermedio)", "B2(intermedio alto)", "C1(avanzado)", "C2(muy avanzado)"];
-              }
-              else if(a==="Japanese"){
-            var arr=["select level","A1(入門)", "A2(N5)", "B1(N4)", "B2(N3)", "C1(N2)", "C2(N1)"];
-                    }
-              else if(a==="English"){
-            var arr=["select level","A1(introductory)", "A2(basic)", "B1(intermediate)", "B2(upper-intermediate)", "C1(advanced)", "C2(very advanced)"];
-                      }
-              else if(a==="Piano"){
-            var arr=["select level","Beginner", "Basic"];
-                      }
-              else
-            var string="";
+// Función para cambiar y recordar el Dark Mode
+function toggleDarkMode() {
+  document.body.classList.toggle("dark-mode");
+  var btn = document.querySelector(".dark-mode-toggle");
+  
+  if (document.body.classList.contains("dark-mode")) {
+    btn.innerHTML = "☀️ Light Mode";
+    localStorage.setItem("theme", "dark");
+  } else {
+    btn.innerHTML = "🌙 Dark Mode";
+    localStorage.setItem("theme", "light");
+  }
+}
 
-            for(i=0;i<arr.length;i++){
-              string=string+"<option value="+arr[i]+">"+arr[i]+"</option>";
-            }
-            document.getElementById("output").innerHTML=string;
+// Activar el modo oscuro automáticamente si el usuario ya lo tenía guardado
+window.addEventListener("DOMContentLoaded", function() {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark-mode");
+    var btn = document.querySelector(".dark-mode-toggle");
+    if (btn) btn.innerHTML = "☀️ Light Mode";
+  }
+});
 
-            }
+function courseLevel() {
+  var course = document.getElementById("input").value;
+  var lang = document.documentElement.lang || 'en';
+  
+  if (!['en', 'es', 'pl', 'ja'].includes(lang)) {
+    lang = 'en';
+  }
 
-function levelModality(){
-  var a= document.getElementById("output").value;
-    if (a==="select level"){
-      var arr=["select modality"];
+  var uiTexts = {
+    en: { select: "select level", test: "✨ Diagnostic test" },
+    es: { select: "seleccionar nivel", test: "✨ Test de diagnóstico" },
+    pl: { select: "wybierz poziom", test: "✨ Test diagnostyczny" },
+    ja: { select: "レベルを選択", test: "✨ 診断テスト" }
+  };
+
+  var courseLevels = {
+    Spanish: {
+      en: ["A1(introductory)", "A2(basic)", "B1(intermediate)", "B2(upper-intermediate)", "C1(advanced)", "C2(very advanced)"],
+      es: ["A1(iniciación)", "A2(básico)", "B1(intermedio)", "B2(intermedio alto)", "C1(avanzado)", "C2(muy avanzado)"],
+      pl: ["A1(początkowy)", "A2(podstawowy)", "B1(średnio zaawansowany)", "B2(wyższy średnio zaawansowany)", "C1(zaawansowany)", "C2(biegły)"],
+      ja: ["A1(入門)", "A2(初級)", "B1(中級)", "B2(中上級)", "C1(上級)", "C2(最上級)"]
+    },
+    Japanese: {
+      en: ["A1(introductory)", "A2(N5)", "B1(N4)", "B2(N3)", "C1(N2)", "C2(N1)"],
+      es: ["A1(introductorio)", "A2(N5)", "B1(N4)", "B2(N3)", "C1(N2)", "C2(N1)"],
+      pl: ["A1(wprowadzający)", "A2(N5)", "B1(N4)", "B2(N3)", "C1(N2)", "C2(N1)"],
+      ja: ["A1(入門)", "A2(N5)", "B1(N4)", "B2(N3)", "C1(N2)", "C2(N1)"]
+    },
+    English: {
+      en: ["A1(introductory)", "A2(basic)", "B1(intermediate)", "B2(upper-intermediate)", "C1(advanced)", "C2(very advanced)"],
+      es: ["A1(introductorio)", "A2(básico)", "B1(intermedio)", "B2(intermedio alto)", "C1(avanzado)", "C2(very advanced)"],
+      pl: ["A1(początkowy)", "A2(podstawowy)", "B1(średnio zaawansowany)", "B2(wyższy średnio zaawansowany)", "C1(zaawansowany)", "C2(bardzo zaawansowany)"],
+      ja: ["A1(入門)", "A2(初級)", "B1(中級)", "B2(中上級)", "C1(上級)", "C2(最上級)"]
+    },
+    Piano: {
+      en: ["Beginner", "Basic"],
+      es: ["Principiante", "Básico"],
+      pl: ["Początkujący", "Podstawowy"],
+      ja: ["初心者", "基本"]
     }
-    else {
-var arr=["select modality", "Online", "Stationary"];
+  };
+
+  var baseValues = {
+    Spanish: ["A1(iniciación)", "A2(básico)", "B1(intermedio)", "B2(intermedio alto)", "C1(avanzado)", "C2(muy avanzado)"],
+    Japanese: ["A1(入門)", "A2(N5)", "B1(N4)", "B2(N3)", "C1(N2)", "C2(N1)"],
+    English: ["A1(introductory)", "A2(basic)", "B1(intermediate)", "B2(upper-intermediate)", "C1(advanced)", "C2(very advanced)"],
+    Piano: ["Beginner", "Basic"]
+  };
+
+  var options = [{ val: "select level", text: uiTexts[lang].select }];
+
+  if (courseLevels[course]) {
+    var levelsTexts = courseLevels[course][lang];
+    var levelsValues = baseValues[course];
+
+    for (var i = 0; i < levelsTexts.length; i++) {
+      options.push({
+        val: levelsValues[i],
+        text: levelsTexts[i]
+      });
     }
-var string="";
-for(i=0;i<arr.length;i++){
-  string=string+"<option value="+arr[i]+">"+arr[i]+"</option>";
+
+    if (course === "Spanish" || course === "Japanese" || course === "English") {
+      options.push({
+        val: "diagnostic-test-" + course.toLowerCase(),
+        text: uiTexts[lang].test
+      });
     }
-    document.getElementById("output2").innerHTML=string;
+  }
+
+  var string = "";
+  for (var j = 0; j < options.length; j++) {
+    // Añadimos una clase o atributo especial para el test si es necesario
+    var isTest = options[j].val.includes("diagnostic-test");
+    string += "<option value=\"" + options[j].val + "\"" + (isTest ? " style=\"font-weight:bold;\"" : "") + ">" + options[j].text + "</option>";
+  }
+  document.getElementById("output").innerHTML = string;
 }
 
-function courseRedirect(){
-var a= document.getElementById("output2").value;
-var b= document.getElementById("output").value;
+function courseRedirect() {
+  var course = document.getElementById("input").value;
+  var level = document.getElementById("output").value;
 
-if (a==="select level" & b==="select course"){
-  var arr=["select modality"];
-}
+  if (level === "select level" || course === "select course") {
+    return;
+  }
 
-else if(a==="Online" && b==="A1(iniciación)"){
-location.replace("a1-iniciacion.html")
-}
-else if(a==="Stationary" && b==="A1(iniciación)"){
-location.replace("a1-iniciacion2.html")
-}
+  if (level === "diagnostic-test-spanish") {
+    location.replace("spanish-test-diagnosis.html");
+    return;
+  }
+  if (level === "diagnostic-test-japanese") {
+    location.replace("japanese-test-diagnosis.html");
+    return;
+  }
+  if (level === "diagnostic-test-english") {
+    location.replace("english-test-diagnosis.html");
+    return;
+  }
 
-else if(a==="Online" && b==="A2(básico)"){
-location.replace("a2-basico.html")
+  if (course === "Spanish") {
+    if (level === "A1(iniciación)") location.replace("a1-iniciacion.html");
+    else if (level === "A2(básico)") location.replace("a2-basico.html");
+    else if (level === "B1(intermedio)") location.replace("b1-intermedio.html");
+    else if (level === "B2(intermedio alto)") location.replace("b2-intermedioalto.html");
+    else if (level === "C1(avanzado)") location.replace("c1-avanzado.html");
+    else if (level === "C2(muy avanzado)") location.replace("c2-muyavanzado.html");
+  } else if (course === "Japanese") {
+    if (level === "A1(入門)") location.replace("a1-nyuumon.html");
+    else if (level === "A2(N5)") location.replace("a2-n5.html");
+    else if (level === "B1(N4)") location.replace("b1-n4.html");
+    else if (level === "B2(N3)") location.replace("b2-n3.html");
+    else if (level === "C1(N2)") location.replace("c1-n2.html");
+    else if (level === "C2(N1)") location.replace("c2-n1.html");
+  } else if (course === "English") {
+    if (level === "A1(introductory)") location.replace("a1-introductory.html");
+    else if (level === "A2(basic)") location.replace("a2-basic.html");
+    else if (level === "B1(intermediate)") location.replace("b1-intermediate.html");
+    else if (level === "B2(upper-intermediate)") location.replace("b2-upperintermediate.html");
+    else if (level === "C1(advanced)") location.replace("c1-advanced.html");
+    else if (level === "C2(very advanced)") location.replace("c2-veryadvanced.html");
+  } else if (course === "Piano") {
+    if (level === "Beginner") location.replace("beginner.html");
+    else if (level === "Basic") location.replace("basic.html");
+  }
 }
-else if(a==="Stationary" && b==="A2(básico)"){
-location.replace("a2-basico2.html")
-}
-
-else if(a==="Online" && b==="B1(intermedio)"){
-location.replace("b1-intermedio.html")
-}
-else if(a==="Stationary" && b==="B1(intermedio)"){
-location.replace("b1-intermedio2.html")
-}
-
-else if(a==="Online" && b==="B2(intermedio alto)"){
-location.replace("b2-intermedioalto.html")
-}
-else if(a==="Stationary" && b==="B2(intermedio alto)"){
-location.replace("b2-intermedioalto2.html")
-}
-
-else if(a==="Online" && b==="C1(avanzado)"){
-location.replace("c1-avanzado.html")
-}
-else if(a==="Stationary" && b==="C1(avanzado)"){
-location.replace("c1-avanzado2.html")
-}
-
-else if(a==="Online" && b==="C2(muy avanzado)"){
-location.replace("c2-muyavanzado.html")
-}
-else if(a==="Stationary" && b==="C2(muy avanzado)"){
-location.replace("c2-muyavanzado2.html")
-}
-
-else if(a==="Online" && b==="A1(introductory)"){
-location.replace("a1-introductory.html")
-}
-else if(a==="Stationary" && b==="A1(introductory)"){
-location.replace("a1-introductory2.html")
-}
-
-else if(a==="Online" && b==="A2(basic)"){
-location.replace("a2-basic.html")
-}
-else if(a==="Stationary" && b==="A2(basic)"){
-location.replace("a2-basic2.html")
-}
-
-else if(a==="Online" && b==="B1(intermediate)"){
-location.replace("b1-intermediate.html")
-}
-else if(a==="Stationary" && b==="B1(intermediate)"){
-location.replace("b1-intermediate2.html")
-}
-
-else if(a==="Online" && b==="B2(upper-intermediate)"){
-location.replace("b2-upperintermediate.html")
-}
-else if(a==="Stationary" && b==="B2(upper-intermediate)"){
-location.replace("b2-upperintermediate2.html")
-}
-
-else if(a==="Online" && b==="C1(advanced)"){
-location.replace("c1-advanced.html")
-}
-else if(a==="Stationary" && b==="C1(advanced)"){
-location.replace("c1-advanced2.html")
-}
-
-else if(a==="Online" && b==="C2(very advanced)"){
-location.replace("c2-veryadvanced.html")
-}
-else if(a==="Stationary" && b==="C2(very advanced)"){
-location.replace("c2-veryadvanced2.html")
-}
-
-else if(a==="Online" && b==="A1(入門)"){
-location.replace("a1-nyuumon.html")
-}
-else if(a==="Stationary" && b==="A1(入門)"){
-location.replace("a1-nyuumon2.html")
-}
-
-else if(a==="Online" && b==="A2(N5)"){
-location.replace("a2-n5.html")
-}
-else if(a==="Stationary" && b==="A2(N5)"){
-location.replace("a2-n52.html")
-}
-
-else if(a==="Online" && b==="B1(N4)"){
-location.replace("b1-n4.html")
-}
-else if(a==="Stationary" && b==="B1(N4)"){
-location.replace("b1-n42.html")
-}
-
-else if(a==="Online" && b==="B2(N3)"){
-location.replace("b2-n3.html")
-}
-else if(a==="Stationary" && b==="B2(N3)"){
-location.replace("b2-n32.html")
-}
-
-else if(a==="Online" && b==="C1(N2)"){
-location.replace("c1-n2.html")
-}
-else if(a==="Stationary" && b==="C1(N2)"){
-location.replace("c1-n22.html")
-}
-
-else if(a==="Online" && b==="C2(N1)"){
-location.replace("c2-n1.html")
-}
-else if(a==="Stationary" && b==="C2(N1)"){
-location.replace("c2-n12.html")
-}
-
-else if(a==="Online" && b==="Beginner"){
-location.replace("beginner.html")
-}
-else if(a==="Stationary" && b==="Beginner"){
-location.replace("beginner2.html")
-}
-
-else if(a==="Online" && b==="Intermediate"){
-location.replace("basic.html")
-}
-else if(a==="Stationary" && b==="Intermediate"){
-location.replace("basic2.html")
-}
-
-
-
-  else
-  var string="";
-
-  for(i=0;i<arr.length;i++){
-    string=string+"<option value="+arr[i]+">"+arr[i]+"</option>";
-}
-document.getElementById("output2").innerHTML=string;
-
-}
-  // Skrypt obsługujący powiększanie wszystkich zdjęć z klasą .zoomable-img
-  $(document).ready(function() {
-    $('.zoomable-img').on('click', function() {
-      var src = $(this).attr('src');
-      $('#modalImg').attr('src', src);
-      $('#imageModal').css('display', 'flex');
-    });
-
-    // Zamykanie modala po kliknięciu w tło lub przycisk zamknij
-    $('.close-modal, #imageModal').on('click', function(e) {
-      if (e.target !== $('#modalImg')[0]) {
-        $('#imageModal').hide();
-      }
-    });
-  });
-
 
 // document.addEventListener("DOMContentLoaded", () => {
 //   const params = new URLSearchParams(window.location.search);

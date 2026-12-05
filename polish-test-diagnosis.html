@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test diagnostyczny języka polskiego (A1–C2)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #475569;
+      --secondary-hover: #334155;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --accent-bg: #fef3c7;
+      --accent-border: #f59e0b;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--text);
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .timer-badge {
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-finish-early {
+      background: transparent;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-finish-early:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 12px;
+    }
+
+    .option-label {
+      display: block;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .option-label:hover {
+      background: #f1f5f9;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: #eff6ff;
+    }
+
+    .training-banner {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent-border);
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .weak-list {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 16px 24px;
+      margin: 16px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .summary-box strong {
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .result-item {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .result-correct { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .result-incorrect { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    
+    details.result-incorrect summary {
+      cursor: pointer;
+      user-select: none;
+    }
+    details.result-incorrect summary:hover {
+      opacity: 0.85;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="top-bar hidden" id="top-bar">
+    <div class="timer-badge">⏱️ <span id="timer-display">00:00</span></div>
+    <button class="btn-finish-early" onclick="finishTestNow()">Zakończ test</button>
+  </div>
+  <div class="progress-bar hidden" id="progress-container"><div class="progress-fill" id="progress"></div></div>
+  <div id="quiz-container"></div>
+</div>
+
+<script>
+// ==========================================
+// BAZA PYTAŃ TESTOWYCH (A1–C2, po 5 pytań na poziom - w pełni zweryfikowana)
+// ==========================================
+const quizDataOriginal = [
+  // --- POZIOM A1 (1 - 5) ---
+  {
+    id: "q1",
+    level: "A1",
+    topic: "Czasownik 'być' (Czas teraźniejszy)",
+    question: "Cześć, mam na imię Jan i ______ z Polski.",
+    options: ["jestem", "jesteś", "są"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A1):</strong> Czasownik <em>być</em> w 1. osobie liczby pojedynczej ma formę <em>jestem</em>.",
+      extraQuestion: "Uzupełnij: Ona ______ bardzo miłą nauczycielką.",
+      extraOptions: ["jest", "am", "są"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q2",
+    level: "A1",
+    topic: "Czas teraźniejszy (Konjugacja)",
+    question: "Mój brat codziennie ______ w nowoczesnym banku.",
+    options: ["pracuje", "pracują", "pracować"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A1):</strong> W czasie teraźniejszym dla podmiotu w 3. osobie liczby pojedynczej (on/ona/ono) czasowników konjugacji -uje stosujemy końcówkę <em>-e</em> (pracuje).",
+      extraQuestion: "Uzupełnij: On dobrze ______ po angielsku.",
+      extraOptions: ["mówi", "mówią", "mówić"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q3",
+    level: "A1",
+    topic: "Zaimki wskazujące i liczba mnoga",
+    question: "Spójrz na ______ piękne zdjęcia na ścianie!",
+    options: ["tamte", "ten", "ta"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A1):</strong> Do wskazania obiektów w liczbie mnogiej znajdujących się daleko używamy zaimka <em>tamte</em>.",
+      extraQuestion: "Uzupełnij: Czy możesz podać mi ______ książkę leżącą na biurku?",
+      extraOptions: ["tę", "te", "tamci"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q4",
+    level: "A1",
+    topic: "Wyrażanie istnienia (Jest / Są)",
+    question: "Przepraszam, czy w tym małym biurze ______ trzy krzesła?",
+    options: ["są", "jest", "być"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A1):</strong> Do wskazania istnienia wielu obiektów (liczba mnoga) używamy formy <em>są</em>.",
+      extraQuestion: "Uzupełnij: Czy w pobliżu ______ sklep spożywczy?",
+      extraOptions: ["jest", "są", "być"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q5",
+    level: "A1",
+    topic: "Przyimki czasu",
+    question: "Moja lekcja języka polskiego zaczyna się ______ godzinie 9:00.",
+    options: ["o", "w", "na"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A1):</strong> Do określania konkretnej godziny używamy przyimka <em>o</em> (np. <em>o dziewiątej</em>).",
+      extraQuestion: "Uzupełnij: Zazwyczaj świętujemy Boże Narodzenie ______ grudniu.",
+      extraOptions: ["w", "na", "o"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- POZIOM A2 (6 - 10) ---
+  {
+    id: "q6",
+    level: "A2",
+    topic: "Czas przeszły",
+    question: "W zeszły weekend ______ w góry na wspaniałą wycieczkę.",
+    options: ["pojechaliśmy", "pojechali", "jedziemy"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A2):</strong> W 1. osobie liczby mnogiej rodzaju męskoosobowego w czasie przeszłym stosujemy końcówkę <em>-liśmy</em> (pojechaliśmy).",
+      extraQuestion: "Uzupełnij: Wczoraj wieczorem ______ bardzo ciekawy artykuł.",
+      extraOptions: ["przeczytałem", "przeczytałam", "czytałem"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q7",
+    level: "A2",
+    topic: "Stopniowanie przymiotników",
+    question: "Mount Everest to ______ góra na całym świecie.",
+    options: ["najwyższa", "wyższa niż", "bardziej wysoka"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A2):</strong> Stopień najwyższy przymiotnika tworzy się przez dodanie przedrostka <em>naj-</em> do stopnia wyższego.",
+      extraQuestion: "Uzupełnij: Dzisiaj jest ______ niż wczoraj.",
+      extraOptions: ["zimniej", "najzimniej", "zimno"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q8",
+    level: "A2",
+    topic: "Wyrażanie planów (Czas teraźniejszy w funkcji przyszłego)",
+    question: "Jutro wieczorem ______ na kolację z moimi rodzicami w restauracji.",
+    options: ["idę", "poszedłem", "chodzę"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A2):</strong> Czasu teraźniejszego czasowników ruchu (np. <em>iść</em>) w połączeniu z określeniem czasu używa się do wyrażenia zaplanowanej przyszłości.",
+      extraQuestion: "Uzupełnij: Co ______ w najbliższą sobotę?",
+      extraOptions: ["robisz", "zrobisz", "robiłeś"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q9",
+    level: "A2",
+    topic: "Czasowniki modalne i umiejętności",
+    question: "Kiedy miałem pięć lat, nie ______ jeszcze pływać.",
+    options: ["potrafiłem", "potrafię", "mogłem bym"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A2):</strong> Do wyrażenia ogólnej umiejętności w przeszłości używamy formy czasu przeszłego czasownika <em>potrafić</em> lub <em>umieć</em>.",
+      extraQuestion: "Uzupełnij: Przepraszam, czy ______ skorzystać z państwa ładowarki?",
+      extraOptions: ["mogę", "powinienem", "muszę"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q10",
+    level: "A2",
+    topic: "Dopełniacz po liczebnikach i ilościach",
+    question: "Ile ______ potrzebujemy do upieczenia tej szarlotki?",
+    options: ["jabłek", "jabłka", "jabłkom"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (A2):</strong> Po pytaniach o ilość z użyciem słów takich jak <em>ile</em> rzeczownik występuje w dopełniaczu liczby mnogiej (jabłek).",
+      extraQuestion: "Uzupełnij: W lodówce nie ma ani ______ wody.",
+      extraOptions: ["kropli", "krople", "kroplom"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- POZIOM B1 (11 - 15) ---
+  {
+    id: "q11",
+    level: "B1",
+    topic: "Aspekt czasownika (Dokonany vs. Niedokonany)",
+    question: "Wczoraj ______ ciekawy kryminał napisany przez polskiego autora.",
+    options: ["przeczytałem", "czytałem", "przeczytywałem"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B1):</strong> Do opisania jednorazowej czynności zakończonej w przeszłości używamy czasownika w aspekcie dokonanym (przeczytałem).",
+      extraQuestion: "Uzupełnij: Kiedy wszedł do pokoju, ona właśnie ______ list.",
+      extraOptions: ["pisała", "napisała", "pisać"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q12",
+    level: "B1",
+    topic: "Okres warunkowy (Pierwszy okres)",
+    question: "Jeśli jutro będzie padać, ______ naszą wycieczkę do parku.",
+    options: ["odwołamy", "odwołujemy", "odwołalibyśmy"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B1):</strong> W pierwszym okresie warunkowym po <em>jeśli / jeżeli</em> używamy czasu przyszłego lub teraźniejszego, a w zdaniu nadrzędnym czasu przyszłego.",
+      extraQuestion: "Uzupełnij: Jeśli dużo nauczysz się do egzaminu, bez problemu go ______.",
+      extraOptions: ["zdasz", "zdałeś", "zdawałbyś"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q13",
+    level: "B1",
+    topic: "Zaimki względne",
+    question: "To jest ta urokliwa restauracja, ______ świętowaliśmy naszą rocznicę.",
+    options: ["gdzie", "która", "którą"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B1):</strong> Zaimka względnego <em>gdzie</em> używamy do wskazania miejsca.",
+      extraQuestion: "Uzupełnij: Naukowca, ______ odkrycie zmieniło medycynę, nagrodiono.",
+      extraOptions: ["którego", "który", "gdzie"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q14",
+    level: "B1",
+    topic: "Rzeczownik odczasownikowy / Bezokolicznik",
+    question: "Bardzo lubię ______ ciekawe książki historyczne podczas weekendów.",
+    options: ["czytać", "czytając", "przeczytać"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B1):</strong> Po czasownikach wyrażających zamiłowanie lub preferencje (np. <em>lubić, uwielbiać</em>) stosujemy bezokolicznik.",
+      extraQuestion: "Uzupełnij: Ona zdecydowała się ______ nowy samochód.",
+      extraOptions: ["kupić", "kupująca", "kupowanie"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q15",
+    level: "B1",
+    topic: "Strona bierna",
+    question: "Ten wspaniały zabytek ______ zbudowany w czternastym wieku.",
+    options: ["został", "jest", "byłoby"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B1):</strong> Stronę bierną w czasie przeszłym tworzymy za pomocą formy czasownika <em>zostać</em> oraz imiesłowu biernego.",
+      extraQuestion: "Uzupełnij: Co roku na świecie ______ miliony smartfonów.",
+      extraOptions: ["są sprzedawane", "zostały sprzedane", "sprzedają"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- POZIOM B2 (16 - 20) ---
+  {
+    id: "q16",
+    level: "B2",
+    topic: "Okres warunkowy (Drugi okres / Hipotetyczny)",
+    question: "Gdybym wygrał główną wygraną na loterii, ______ w podróż dookoła świata.",
+    options: ["pojechałbym", "pojadę", "pojechałem"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B2):</strong> Drugi okres warunkowy (nierzeczywisty teraźniejszy) wymaga formy <em>gdyby + czasownik w 3. os. cz. przeszłego</em> oraz formy z cząstką <em>-by</em> w zdaniu głównym.",
+      extraQuestion: "Uzupełnij: Na twoim miejscu ______ tę ofertę pracy bez wahania.",
+      extraOptions: ["przyjąłbym", "przyjmę", "przyjmował"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q17",
+    level: "B2",
+    topic: "Mowa zależna",
+    question: "Marek oświadczył, że następnego dnia ______ bardzo zajęty.",
+    options: ["będzie", "jest", "był"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B2):</strong> W mowie zależnej czas przyszły zachowuje formę czasu przyszłego (będzie), dopasowując się do kontekstu narracji.",
+      extraQuestion: "Uzupełnij: Ona zapewniła mnie, że ______ całą dokumentację do południa.",
+      extraOptions: ["skończy", "skończyła", "skończyłaby"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q18",
+    level: "B2",
+    topic: "Wyrażanie przyzwolenia / Koniunkcja",
+    question: "______ obfitych opadów deszczu, mecz piłkarski nie został przerwany.",
+    options: ["Mimo", "Pomimo że", "Chociaż"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B2):</strong> Przyimek <em>mimo</em> łączy się bezpośrednio z dopełniaczem (mimo obfitych opadów).",
+      extraQuestion: "Uzupełnij: ______ starał się z całych sił, nie zdobył głównej nagrody.",
+      extraOptions: ["Choć", "Mimo", "Pomimo"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q19",
+    level: "B2",
+    topic: "Czas teraźniejszy ciągły / Wyrażanie trwania",
+    question: "Od dłuższego czasu ______ na przystanku w tym mroźnym wietrze.",
+    options: ["czekam", "czekałem", "czekałbym"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B2):</strong> Czynność rozpoczętą w przeszłości i trwającą nadal w teraźniejszości wyrażamy czasem teraźniejszym niedokonanym w połączeniu z określeniem czasu (od dłuższego czasu).",
+      extraQuestion: "Uzupełnij: Języka polskiego ______ już od ponad trzech lat.",
+      extraOptions: ["uczę się", "nauczyłem się", "uczyłem się"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q20",
+    level: "B2",
+    topic: "Czasowniki modalne i domysły w przeszłości",
+    question: "Kasia nie pojawiła się na naradzie; z pewnością ______ o tym całkowicie.",
+    options: ["zapomniała", "musiałaby zapomnieć", "zapominać"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (B2):</strong> Do pewnych domysłów na temat minionych zdarzeń używamy prostego czasu przeszłego w połączeniu z partykułami pewności (z pewnością, na pewno).",
+      extraQuestion: "Uzupełnij: On zdał egzamin bez wysiłku; musiał bardzo dużo ______.",
+      extraOptions: ["studiować", "studiuje", "przestudiować"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- POZIOM C1 (21 - 25) ---
+  {
+    id: "q21",
+    level: "C1",
+    topic: "Trzeci okres warunkowy (Nierzeczywisty przeszły)",
+    question: "Gdybyś mnie wcześniej ostrzegł o utrudnieniach na drodze, nie ______ się na to spotkanie.",
+    options: ["spóźniłbym", "spóźniłby", "spóźnił"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C1):</strong> W trzecim okresie warunkowym stosujemy cząstkę warunkową zgodną z osobą (spóźniłbym się).",
+      extraQuestion: "Uzupełnij: Gdybym znał prawdę wcześniej, postąpiłby______ inaczej.",
+      extraOptions: ["m", "by", "bym"],
+      extraAnswer: 2
+    }
+  },
+  {
+    id: "q22",
+    level: "C1",
+    topic: "Inwersja po przysłówkach z przodu (Spójniki czasu)",
+    question: "Ledwo postawiłem stopę na zewnątrz, ______ zaczął padać rzęsisty deszcz.",
+    options: ["gdy", "niż", "aż"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C1):</strong> Konstrukcje z wyrazami typu <em>ledwo / zaledwie</em> w funkcji nagłego następstwa wiążą się w zdaniu podrzędnym ze spójnikiem <em>gdy</em> lub <em>kiedy</em>.",
+      extraQuestion: "Uzupełnij: Skoro podjąłeś decyzję, ______ ponieść jej konsekwencje.",
+      extraOptions: ["musisz", "powinien", "musiałby"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q23",
+    level: "C1",
+    topic: "Tryb łączzący / Formy modlantów",
+    question: "Zarząd zażądał, aby każdy delegat ______ osobisty raport na piśmie.",
+    options: ["przedstawił", "przedstawiał", "przedstawi"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C1):</strong> Po czasownikach nakazu i żądania (<em>żądać, wymagać</em>) z łącznikiem <em>aby/żeby</em> preferowany jest aspekt dokonany w czasie przeszłym (przedstawił) w funkcji trybu nakazowego w podrzędnym.",
+      extraQuestion: "Uzupełnij: Kluczowe jest, aby ten dokument ______ niezwłocznie.",
+      extraOptions: ["podpisano", "podpisują", "podpisany"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q24",
+    level: "C1",
+    topic: "Zaawansowane zaimki względne (Dopełnienie przymiotne)",
+    question: "Badacza, ______ artykuł naukowy właśnie studiowałem, wyróżniono prestiżową nagrodą.",
+    options: ["którego", "który", "jakiego"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C1):</strong> Dopełnienie rzeczownika w zdaniu podrzędnym względnym wymaga zaimka w dopełniaczu (którego – odnosi się do badacza).",
+      extraQuestion: "Uzupełnij: Kolega, z ______ współpracuję od lat, jest wybitnym specjalistą.",
+      extraOptions: ["którym", "kim", "którego"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q25",
+    level: "C1",
+    topic: "Zdania rozwijające / Cleft sentences w polskim",
+    question: "______ brak zdecydowania ze strony dyrekcji doprowadził do fiaska całego przedsięwzięcia.",
+    options: ["To", "Co", "Właśnie"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C1):</strong> Konstrukcje emfatyczne skupiające uwagę na podmiocie rozpoczynają się od wskaźnika <em>To</em>.",
+      extraQuestion: "Uzupełnij: ______, czego teraz najbardziej potrzebuję, to chwila spokoju.",
+      extraOptions: ["To", "Co", "Wszystko"],
+      extraAnswer: 1
+    }
+  },
+
+  // --- POZIOM C2 (26 - 30) ---
+  {
+    id: "q26",
+    level: "C2",
+    topic: "Zaawansowane konstrukcje warunkowe (Elipsa)",
+    question: "______ nie twoja szybka i zdecydowana interwencja, cała transakcja zakończyłaby się katastrofą.",
+    options: ["Gdyby", "Gdy", "Bez"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C2):</strong> Wysoko stylizowana elipsa warunkowa w polszczyźnie literackiej wykorzystuje spójnik <em>Gdyby</em> w połączeniu z zaprzeczeniem (Gdyby nie...).",
+      extraQuestion: "Uzupełnij: ______ nie względy proceduralne, podjęlibyśmy ryzyko natychmiast.",
+      extraOptions: ["Gdyby", "Choćby", "Jeżeli"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q27",
+    level: "C2",
+    topic: "Warkocz frazeologiczny i kolokacje literackie",
+    question: "Jego zawoalowane i niejasne wypowiedzi ______ do ewentualnych roszad personalnych w dyrekcji.",
+    options: ["nawiązywały", "odnosiły się", "świadczyły"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C2):</strong> Czasownik <em>nawiązywać do</em> w polszczyźnie oficjalnej oznacza czynienie odniesień do pewnych faktów.",
+      extraQuestion: "Uzupełnij: Nowa ustawa bezpośrednio ______ do standardów unijnych.",
+      extraOptions: ["odnosi się", "pertynentuje", "dotyczy"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q28",
+    level: "C2",
+    topic: "Konstrukcje przyzwalające i utarte frazy",
+    question: "Co ______ by się w najbliższym czasie działo, my musimy sfinalizować ten audyt do piątku.",
+    options: ["kolwiek", "bądź", "niemniej"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C2):</strong> Zaimki względne z cząstką <em>-kolwiek</em> tworzą utarte zwroty przyzwalające (co kolwiek by się działo).",
+      extraQuestion: "Uzupełnij: Bądź co ______, nie możemy się teraz wycofać.",
+      extraOptions: ["bądź", "będzie", "bądźmy"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q29",
+    level: "C2",
+    topic: "Rząd rektcyjny czasowników rzadkich",
+    question: "Nieprzemyślane i chaotyczne decyzje prezesa przypieczętowały ______ ze spółki.",
+    options: ["jego zwolnienie", "o jego zwolnieniu", "jego zwolnieniem"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C2):</strong> Czasownik przechodni <em>przypieczętować</em> w znaczeniu ostatecznego przesądzenia wymaga dopełnienia w bierniku (jego zwolnienie).",
+      extraQuestion: "Uzupełnij: Skrajna nieodpowiedzialność dyrektora skutkowała ______.",
+      extraOptions: ["jego dymisją", "jego dymisja", "o jego dymisji"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q30",
+    level: "C2",
+    topic: "Inwersja stylistyczna wysokiego rejestru",
+    question: "Tak doniosłe ______ wystąpienie wybitnego profesora, że wywołało długą burzę oklasków.",
+    options: ["było", "była", "jest"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Reguła gramatyczna (C2):</strong> W inwersji o charakterze podniosłym/literackim orzeczenie dostosowuje się rodzajem do podmiotu występującego w dalszej części zdania (wystąpienie – rodzaj nijaki, stąd <em>było</em>).",
+      extraQuestion: "Uzupełnij: Rzadko kiedy spotyka się ______ elokwencję u tak młodego adepta.",
+      extraOptions: ["tak rzadką", "aż taką", "takową"],
+      extraAnswer: 1
+    }
+  }
+];
+
+let quizData = [];
+let currentIndex = 0;
+let score = 0;
+let userAnswersLog = [];
+let weakTopics = [];
+
+// Zmienne timera
+let secondsElapsed = 0;
+let timerInterval = null;
+
+const container = document.getElementById("quiz-container");
+const progressBar = document.getElementById("progress");
+const progressContainer = document.getElementById("progress-container");
+const timerDisplay = document.getElementById("timer-display");
+const topBar = document.getElementById("top-bar");
+
+function shuffleQuestionsAndOptions() {
+  quizData = quizDataOriginal.map(q => {
+    let indexedOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+    
+    for (let i = indexedOptions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+    }
+    
+    const newOptions = indexedOptions.map(item => item.text);
+    const newAnswerIndex = indexedOptions.findIndex(item => item.isCorrect);
+    
+    return {
+      ...q,
+      options: newOptions,
+      answer: newAnswerIndex
+    };
+  });
+}
+
+function startTimer() {
+  if (!timerInterval) {
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      timerDisplay.textContent = formatTime(secondsElapsed);
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function formatTime(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function renderWelcomeScreen() {
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+  
+  container.innerHTML = `
+    <h2 style="margin-top:0; color: #1e293b;">Test diagnostyczny języka polskiego</h2>
+    <p>Witaj w interaktywnym teście poziomu języka polskiego (A1–C2). Test sprawdza Twoją wiedzę gramatyczną i leksykalną, a w razie pomyłki wyświetla natychmiastowe wyjaśnienie oraz minićwiczenie.</p>
+    <p>Wbudowany stoper zmierzy całkowity czas potrzebny na ukończenie testu.</p>
+    <button class="btn" onclick="startTest()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      Rozpocznij test
+    </button>
+  `;
+}
+
+function startTest() {
+  shuffleQuestionsAndOptions();
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function finishTestNow() {
+  if (userAnswersLog.length === 0) {
+    if (!confirm("Nie udzielono jeszcze odpowiedzi na żadne pytanie. Czy na pewno chcesz zakończyć test?")) return;
+  } else {
+    if (!confirm("Czy na pewno chcesz zakończyć test i przejść do podsumowania wyników?")) return;
+  }
+  showResults();
+}
+
+function resumeTest() {
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentIndex >= quizData.length) {
+    showResults();
+    return;
+  }
+
+  const pct = (currentIndex / quizData.length) * 100;
+  progressBar.style.width = `${pct}%`;
+
+  const q = quizData[currentIndex];
+  container.innerHTML = `
+    <span class="level-badge">Poziom docelowy: ${q.level}</span>
+    <h3 style="margin-top: 0;">Pytanie ${currentIndex + 1} z ${quizData.length}</h3>
+    <p><strong>${q.question}</strong></p>
+    ${q.options.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="submitAnswer()">Dalej</button>
+  `;
+}
+
+function submitAnswer() {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if (!selected) return alert("Proszę wybrać jedną z opcji.");
+
+  const choice = parseInt(selected.value);
+  const q = quizData[currentIndex];
+  const isCorrect = choice === q.answer;
+
+  userAnswersLog.push({
+    questionNumber: currentIndex + 1,
+    question: q.question,
+    topic: q.topic,
+    level: q.level,
+    options: q.options,
+    userAnswerText: q.options[choice],
+    correctAnswerText: q.options[q.answer],
+    remedial: q.remedial,
+    correct: isCorrect
+  });
+
+  if (isCorrect) {
+    score++;
+    currentIndex++;
+    renderQuestion();
+  } else {
+    const topicLabel = `[${q.level}] ${q.topic}`;
+    if (!weakTopics.includes(topicLabel)) {
+      weakTopics.push(topicLabel);
+    }
+    renderTrainingPage(q);
+  }
+}
+
+function renderTrainingPage(q) {
+  container.innerHTML = `
+    <div class="training-banner">
+      💡 <strong>Natychmiastowa powtórka: ${q.topic} (${q.level})</strong>
+    </div>
+    <p>${q.remedial.explanation}</p>
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+    <p><strong>Minićwiczenie praktyczne:</strong> ${q.remedial.extraQuestion}</p>
+    ${q.remedial.extraOptions.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="extra_option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="continueFromTraining()">Kontynuuj test</button>
+  `;
+}
+
+function continueFromTraining() {
+  currentIndex++;
+  renderQuestion();
+}
+
+function toggleDetailedResults() {
+  const detailsContainer = document.getElementById("detailed-results");
+  const toggleBtn = document.getElementById("toggle-results-btn");
+  
+  if (detailsContainer.classList.contains("hidden")) {
+    detailsContainer.classList.remove("hidden");
+    toggleBtn.textContent = "Ukryj szczegółowe wyniki";
+  } else {
+    detailsContainer.classList.add("hidden");
+    toggleBtn.textContent = "Wyświetl szczegółowe wyniki";
+  }
+}
+
+function showResults() {
+  stopTimer();
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+
+  let assignedLevel = "A1";
+  if (score >= 27) assignedLevel = "C2";
+  else if (score >= 22) assignedLevel = "C1";
+  else if (score >= 17) assignedLevel = "B2";
+  else if (score >= 12) assignedLevel = "B1";
+  else if (score >= 6) assignedLevel = "A2";
+
+  const timeFormatted = formatTime(secondsElapsed);
+
+  let resultsHtml = `
+    <h2 style="margin-top:0;">Test ukończony!</h2>
+    
+    <div class="summary-grid">
+      <div class="summary-box">
+        <span>Sugerowany poziom</span>
+        <strong style="color: var(--primary);">${assignedLevel}</strong>
+      </div>
+      <div class="summary-box">
+        <span>Czas trwania</span>
+        <strong>${timeFormatted}</strong>
+      </div>
+      <div class="summary-box">
+        <span>Wynik punktowy</span>
+        <strong>${score} / ${userAnswersLog.length} <small style="font-size:0.75rem; color:#64748b;">(z ${quizData.length})</small></strong>
+      </div>
+    </div>
+
+    ${weakTopics.length > 0 ? `
+      <div class="weak-list">
+        <h4 style="margin-top:0; color: #9f1239;">Obszary gramatyczne wymagające powtórki:</h4>
+        <ul style="margin-bottom:0; padding-left: 20px;">
+          ${weakTopics.map(topic => `<li>${topic}</li>`).join('')}
+        </ul>
+      </div>
+    ` : '<p style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:12px 16px; border-radius:8px;">🎉 Znakomicie! W ukończonych pytaniach nie wykryto błędów gramatycznych.</p>'}
+
+    ${currentIndex < quizData.length ? `
+      <button class="btn" style="background: #059669; margin-bottom: 12px;" onclick="resumeTest()">Wznów test</button>
+    ` : ''}
+
+    ${userAnswersLog.length > 0 ? `
+      <button id="toggle-results-btn" class="btn-outline" onclick="toggleDetailedResults()">Wyświetl szczegółowe wyniki</button>
+      <div id="detailed-results" class="hidden" style="margin-top: 20px;">
+        <h3 style="margin-top: 0;">Szczegółowe zestawienie odpowiedzi:</h3>
+        <p style="font-size: 0.85rem; color: #64748b; margin-top: -8px; margin-bottom: 12px;">※ Kliknij na błędne pytania, aby rozwinąć treść oraz pełne objaśnienie gramatyczne.</p>
+        ${userAnswersLog.map(item => {
+          if (item.correct) {
+            return `
+              <div class="result-item result-correct">
+                ✅ <strong>Pyt. ${item.questionNumber} [${item.level}] (${item.topic}):</strong> Poprawnie! Twoja odpowiedź: "${item.userAnswerText}".
+              </div>`;
+          } else {
+            return `
+              <details class="result-item result-incorrect">
+                <summary>❌ <strong>Pyt. ${item.questionNumber} [${item.level}] (${item.topic}):</strong> Wybrano: "${item.userAnswerText}" <span style="font-size:0.8rem; text-decoration:underline; margin-left:4px;">(kliknij, aby zobaczyć pytanie i wyjaśnienie)</span></summary>
+                <div style="margin-top: 12px; padding: 12px; background: #ffffff; border-radius: 6px; border: 1px solid #fecaca; cursor: default;">
+                  <p style="margin: 0 0 8px 0;"><strong>Pytanie:</strong> ${item.question}</p>
+                  <p style="margin: 0 0 4px 0; color: #991b1b;"><strong>Twoja odpowiedź:</strong> ${item.userAnswerText}</p>
+                  <p style="margin: 0 0 8px 0; color: #166534;"><strong>Poprawna odpowiedź:</strong> ${item.correctAnswerText}</p>
+                  <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
+                    ${item.remedial.explanation}
+                  </div>
+                </div>
+              </details>`;
+          }
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  container.innerHTML = resultsHtml;
+}
+
+renderWelcomeScreen();
+</script>
+
+</body>
+</html>

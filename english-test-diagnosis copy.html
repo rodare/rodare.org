@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="google" content="notranslate" />
+  <title>English test diagnosis (A1–C2)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" charset="utf-8"></script>
+
+
+  <!-- custom css file -->
+  <link rel="stylesheet" href="css/style.css">
+
+
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #475569;
+      --secondary-hover: #334155;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --accent-bg: #fef3c7;
+      --accent-border: #f59e0b;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--text);
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .timer-badge {
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-finish-early {
+      background: transparent;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-finish-early:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 12px;
+    }
+
+    .option-label {
+      display: block;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .option-label:hover {
+      background: #f1f5f9;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: #eff6ff;
+    }
+
+    .training-banner {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent-border);
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .weak-list {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 16px 24px;
+      margin: 16px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .summary-box strong {
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .result-item {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .result-correct { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .result-incorrect { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    
+    details.result-incorrect summary {
+      cursor: pointer;
+      user-select: none;
+    }
+    details.result-incorrect summary:hover {
+      opacity: 0.85;
+    }
+
+    .hidden { display: none; }
+  </style>
+
+
+
+
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-60445910-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-60445910-1');
+</script>
+<body>
+
+<!-- Aquí se cargará el menú automáticamente -->
+<div id="menu-container"></div>
+
+<main class="wrapper">
+  <div class="img-info">
+ <div id="results"></div>
+    <h2>English Level Diagnostic Test (A1-C2)</h2>
+
+    </h2>
+
+
+<div class="notranslate">
+<div class="card">
+  <div class="top-bar hidden" id="top-bar">
+    <div class="timer-badge">⏱️ <span id="timer-display">00:00</span></div>
+    <button class="btn-finish-early" onclick="finishTestNow()">Finish test</button>
+  </div>
+  <div class="progress-bar hidden" id="progress-container"><div class="progress-fill" id="progress"></div></div>
+  <div id="quiz-container"></div>
+</div>
+
+<script>
+const quizDataOriginal = [
+  // --- LEVEL A1 (1 - 5) ---
+  {
+    id: "q1",
+    level: "A1",
+    topic: "Verb To Be (Present)",
+    question: "Hello, my name ______ John and I ______ from Canada.",
+    options: ["is / am", "are / is", "am / are"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A1):</strong> The verb <em>to be</em> conjugates as <em>I am</em> and <em>name (he/she/it) is</em>.",
+      extraQuestion: "Complete: She ______ a teacher at our local school.",
+      extraOptions: ["is", "am", "are"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q2",
+    level: "A1",
+    topic: "Present Simple (Third Person)",
+    question: "My brother ______ in a bank downtown.",
+    options: ["work", "works", "working"],
+    answer: 1,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A1):</strong> In the present simple, third-person singular subjects (he/she/it) add an <em>-s</em> to the affirmative verb.",
+      extraQuestion: "Complete: He ______ English very well.",
+      extraOptions: ["speaks", "speak", "is speaking"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q3",
+    level: "A1",
+    topic: "Plurals and Demonstratives",
+    question: "Look at ______ nice pictures on the wall over there!",
+    options: ["those", "this", "that"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A1):</strong> To point to plural objects that are far away, we use the demonstrative <em>those</em>.",
+      extraQuestion: "Complete: Can you give me ______ book on the desk?",
+      extraOptions: ["that", "those", "these"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q4",
+    level: "A1",
+    topic: "There is / There are",
+    question: "Excuse me, ______ three chairs in this small office.",
+    options: ["there are", "there is", "is there"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A1):</strong> To indicate the existence of plural elements, we use <em>there are</em>.",
+      extraQuestion: "Complete: ______ a supermarket near your house?",
+      extraOptions: ["Is there", "Are there", "There is"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q5",
+    level: "A1",
+    topic: "Prepositions of Time",
+    question: "My English class starts ______ 9:00 AM every Monday.",
+    options: ["at", "in", "on"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A1):</strong> We use the preposition <em>at</em> for specific clock times (<em>at 9:00</em>).",
+      extraQuestion: "Complete: We usually celebrate Christmas ______ December.",
+      extraOptions: ["in", "on", "at"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- LEVEL A2 (6 - 10) ---
+  {
+    id: "q6",
+    level: "A2",
+    topic: "Past Simple (Regular & Irregular)",
+    question: "Last weekend, we ______ to the mountains for a hike.",
+    options: ["went", "go", "goed"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A2):</strong> The past simple form of the irregular verb <em>go</em> is <em>went</em>.",
+      extraQuestion: "Complete: Yesterday I ______ a very interesting book.",
+      extraOptions: ["read", "readed", "red"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q7",
+    level: "A2",
+    topic: "Comparatives and Superlatives",
+    question: "Mount Everest is ______ mountain in the entire world.",
+    options: ["the highest", "higher than", "most high"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A2):</strong> Superlatives with short adjectives take <em>the ... -est</em> (<em>the highest</em>).",
+      extraQuestion: "Complete: Today is ______ than yesterday.",
+      extraOptions: ["colder", "coldest", "more cold"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q8",
+    level: "A2",
+    topic: "Present Continuous for Future Plans",
+    question: "I ______ dinner with my parents tomorrow evening.",
+    options: ["am having", "have", "had"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A2):</strong> We use the present continuous (<em>am/is/are + -ing</em>) for prearranged future plans.",
+      extraQuestion: "Complete: What ______ you ______ next Saturday?",
+      extraOptions: ["are / doing", "do / do", "did / do"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q9",
+    level: "A2",
+    topic: "Modal Verbs (Ability & Permission)",
+    question: "When I was five years old, I ______ swim across the pool.",
+    options: ["could", "can", "must"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A2):</strong> To express general past ability, we use the modal verb <em>could</em>.",
+      extraQuestion: "Complete: Excuse me, ______ I use your phone charger?",
+      extraOptions: ["can", "should", "must"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q10",
+    level: "A2",
+    topic: "Quantifiers (Much / Many / A lot of)",
+    question: "How ______ apples do we need for the apple pie?",
+    options: ["many", "much", "lot of"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (A2):</strong> We use <em>how many</em> with countable plural nouns (<em>apples</em>).",
+      extraQuestion: "Complete: How ______ water do you drink every day?",
+      extraOptions: ["much", "many", "few"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- LEVEL B1 (11 - 15) ---
+  {
+    id: "q11",
+    level: "B1",
+    topic: "Present Perfect vs. Past Simple",
+    question: "I ______ to London three times in my life so far.",
+    options: ["have been", "went", "was"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B1):</strong> For life experiences without specifying an exact time in the past, we use the present perfect (<em>have been</em>).",
+      extraQuestion: "Complete: She ______ her keys yesterday, so she couldn't enter.",
+      extraOptions: ["lost", "has lost", "losing"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q12",
+    level: "B1",
+    topic: "First Conditional",
+    question: "If it rains tomorrow, we ______ the picnic in the park.",
+    options: ["will cancel", "canceled", "would cancel"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B1):</strong> The first conditional combines <em>If + Present Simple</em> with <em>will + infinitive</em> in the main clause.",
+      extraQuestion: "Complete: If you study hard, you ______ the exam easily.",
+      extraOptions: ["will pass", "passed", "pass"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q13",
+    level: "B1",
+    topic: "Relative Pronouns",
+    question: "That is the restaurant ______ we celebrated our anniversary.",
+    options: ["where", "which", "who"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B1):</strong> The relative pronoun <em>where</em> is used to refer to places.",
+      extraQuestion: "Complete: The scientist ______ discovered penicillin was Fleming.",
+      extraOptions: ["who", "which", "where"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q14",
+    level: "B1",
+    topic: "Gerunds vs. Infinitives",
+    question: "I really enjoy ______ books on history during my weekends.",
+    options: ["reading", "to read", "read"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B1):</strong> Verbs like <em>enjoy, finish, mind</em> must be followed by a gerund (<em>-ing</em>).",
+      extraQuestion: "Complete: She decided ______ a new car last month.",
+      extraOptions: ["to buy", "buying", "buy"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q15",
+    level: "B1",
+    topic: "Passive Voice (Present/Past Simple)",
+    question: "This magnificent castle ______ built in the 14th century.",
+    options: ["was", "is", "has been"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B1):</strong> The past simple passive voice requires <em>was/were + past participle</em> (<em>was built</em>).",
+      extraQuestion: "Complete: Millions of smartphones ______ sold worldwide every year.",
+      extraOptions: ["are", "were", "have been"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- LEVEL B2 (16 - 20) ---
+  {
+    id: "q16",
+    level: "B2",
+    topic: "Second Conditional",
+    question: "If I ______ a million dollars, I would travel around the world.",
+    options: ["won", "win", "had won"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B2):</strong> The second conditional (unreal present/future situations) uses <em>If + Past Simple</em> + <em>would + infinitive</em>.",
+      extraQuestion: "Complete: If I were you, I ______ accept that job offer.",
+      extraOptions: ["would", "will", "can"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q17",
+    level: "B2",
+    topic: "Reported Speech",
+    question: "Mark said that he ______ busy the following day.",
+    options: ["would be", "will be", "is"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B2):</strong> In reported speech, future <em>will</em> shifts back to the modal past <em>would</em>.",
+      extraQuestion: "Complete: She told me she ______ finish the report by noon.",
+      extraOptions: ["could", "can", "will"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q18",
+    level: "B2",
+    topic: "Linking Words of Contrast",
+    question: "______ the heavy rain, the football match was not suspended.",
+    options: ["Despite", "Although", "However"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B2):</strong> <em>Despite</em> is followed directly by a noun or gerund, whereas <em>Although</em> is followed by a full clause.",
+      extraQuestion: "Complete: ______ she studied hard, she didn't get the top grade.",
+      extraOptions: ["Although", "In spite of", "Despite"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q19",
+    level: "B2",
+    topic: "Present Perfect Continuous",
+    question: "How long ______ waiting for the bus in this cold weather?",
+    options: ["have you been", "do you have", "are you"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B2):</strong> For ongoing actions starting in the past and continuing into the present with emphasis on duration, we use present perfect continuous.",
+      extraQuestion: "Complete: I ______ studying English for over five years.",
+      extraOptions: ["have been", "am", "was"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q20",
+    level: "B2",
+    topic: "Modals of Deduction (Past)",
+    question: "Sarah didn't show up at the meeting; she ______ forgotten about it.",
+    options: ["must have", "can't have", "should have"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (B2):</strong> For a confident affirmative deduction about the past, we use <em>must have + past participle</em>.",
+      extraQuestion: "Complete: He passed all exams easily; he ______ studied very hard.",
+      extraOptions: ["must have", "might not have", "should"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- LEVEL C1 (21 - 25) ---
+  {
+    id: "q21",
+    level: "C1",
+    topic: "Third Conditional & Past Modals",
+    question: "If you had warned me about the traffic, I ______ late for the interview.",
+    options: ["wouldn't have been", "won't be", "didn't be"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C1):</strong> The third conditional expresses impossible past hypotheses: <em>If + Past Perfect</em> + <em>would have + past participle</em>.",
+      extraQuestion: "Complete: If I ______ known the truth, I would have acted differently.",
+      extraOptions: ["had", "have", "would have"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q22",
+    level: "C1",
+    topic: "Inversion after Negative Adverbials",
+    question: "Hardly had I stepped outside ______ it started to pour with rain.",
+    options: ["when", "than", "then"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C1):</strong> Sentences featuring inversion led by negative adverbials like <em>Hardly / Scarcely</em> are paired obligatorily with <em>when</em>.",
+      extraQuestion: "Complete: Seldom ______ seen such an extraordinary performance.",
+      extraOptions: ["have I", "I have", "did I have"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q23",
+    level: "C1",
+    topic: "Advanced Subjunctive / Mandatives",
+    question: "The board recommended that every employee ______ present at the seminar.",
+    options: ["be", "is", "are"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C1):</strong> Following mandative verbs (<em>recommend, insist, demand</em>), the <em>that</em> clause requires the base form of the verb (subjunctive).",
+      extraQuestion: "Complete: It is crucial that he ______ informed immediately.",
+      extraOptions: ["be", "is", "was"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q24",
+    level: "C1",
+    topic: "Advanced Relative Clauses (Prepositions)",
+    question: "The scientist ______ research I was reading won the Nobel Prize.",
+    options: ["whose", "whom", "who"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C1):</strong> The possessive relative pronoun for both persons and things in formal English is <em>whose</em>.",
+      extraQuestion: "Complete: The colleague with ______ I collaborate is very talented.",
+      extraOptions: ["whom", "who", "which"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q25",
+    level: "C1",
+    topic: "Cleft Sentences (Emphasis)",
+    question: "______ was the lack of communication that caused the project to fail.",
+    options: ["It", "What", "There"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C1):</strong> Emphatic cleft sentences using <em>It</em> are structured as <em>It was [element] that...</em>",
+      extraQuestion: "Complete: ______ I really need right now is a long holiday.",
+      extraOptions: ["What", "It", "All that"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- LEVEL C2 (26 - 30) ---
+  {
+    id: "q26",
+    level: "C2",
+    topic: "Advanced Subjunctive (Past Hypotheses)",
+    question: "If it ______ not for your timely intervention, the deal would have fallen through.",
+    options: ["were", "had been", "was"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C2):</strong> The formal structure for unreal current hypotheses is <em>If it were not for...</em> (or <em>Were it not for...</em>).",
+      extraQuestion: "Complete: ______ it not for his persistence, we would never have succeeded.",
+      extraOptions: ["Were", "Had", "Be"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q27",
+    level: "C2",
+    topic: "Nuanced Idiomatic Collocations",
+    question: "Her subtle remarks ______ to the possibility of a management reshuffle.",
+    options: ["alluded", "referred", "hinted"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C2):</strong> The formal verb <em>allude</em> governs the preposition <em>to</em> and means to suggest or make indirect reference formally.",
+      extraQuestion: "Complete: The new policy directly ______ to environmental standards.",
+      extraOptions: ["pertains", "applies", "concerns"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q28",
+    level: "C2",
+    topic: "Complex Causative & Subjunctive Nuances",
+    question: "Come what ______, we are determined to complete the audit by Friday.",
+    options: ["may", "will", "might"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C2):</strong> The fixed idiomatic concession phrase is <em>Come what may</em> (no matter what happens).",
+      extraQuestion: "Complete: Suffice it to ______ that mistakes were made.",
+      extraOptions: ["say", "tell", "speak"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q29",
+    level: "C2",
+    topic: "Advanced Prepositional Government",
+    question: "The CEO's unorthodox decisions precipitated ______ a crisis within the firm.",
+    options: ["(no preposition)", "into", "in"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C2):</strong> The transitive verb <em>precipitate</em> takes a direct object without a preposition.",
+      extraQuestion: "Complete: His reckless behavior culminated ______ his dismissal.",
+      extraOptions: ["in", "into", "with"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q30",
+    level: "C2",
+    topic: "Stylistic Inversion & Literary Register",
+    question: "So profound ______ the speaker's insight that the audience remained spellbound.",
+    options: ["was", "did", "were"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>Grammar Rule (C2):</strong> Following fronted literary adverbials of degree (<em>So + adjective</em>), subject-verb inversion is obligatory (<em>So profound was...</em>).",
+      extraQuestion: "Complete: Rarely ______ such eloquence in a novice politician.",
+      extraOptions: ["have I witnessed", "I have witnessed", "did I witnessed"],
+      extraAnswer: 0
+    }
+  }
+];
+
+let quizData = [];
+let currentIndex = 0;
+let score = 0;
+let userAnswersLog = [];
+let weakTopics = [];
+
+let secondsElapsed = 0;
+let timerInterval = null;
+
+const container = document.getElementById("quiz-container");
+const progressBar = document.getElementById("progress");
+const progressContainer = document.getElementById("progress-container");
+const timerDisplay = document.getElementById("timer-display");
+const topBar = document.getElementById("top-bar");
+
+function shuffleQuestionsAndOptions() {
+  quizData = quizDataOriginal.map(q => {
+    let indexedOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+    
+    for (let i = indexedOptions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+    }
+    
+    const newOptions = indexedOptions.map(item => item.text);
+    const newAnswerIndex = indexedOptions.findIndex(item => item.isCorrect);
+    
+    return {
+      ...q,
+      options: newOptions,
+      answer: newAnswerIndex
+    };
+  });
+}
+
+function startTimer() {
+  if (!timerInterval) {
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      timerDisplay.textContent = formatTime(secondsElapsed);
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function formatTime(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function renderWelcomeScreen() {
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+  
+  container.innerHTML = `
+    <h2 style="margin-top:0; color: #1e293b;">English Level Diagnostic Test</h2>
+    <p>Welcome to the interactive English proficiency test (A1–C2). This test evaluates your grammar and offers targeted explanations whenever you make a mistake.</p>
+    <p>A built-in timer will measure the total time taken to complete the exam.</p>
+    <button class="btn" onclick="startTest()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      Start Test
+    </button>
+  `;
+}
+
+function startTest() {
+  shuffleQuestionsAndOptions();
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function finishTestNow() {
+  if (userAnswersLog.length === 0) {
+    if (!confirm("You haven't answered any questions yet. Do you want to finish anyway?")) return;
+  } else {
+    if (!confirm("Are you sure you want to finish the test now and view your results?")) return;
+  }
+  showResults();
+}
+
+function resumeTest() {
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentIndex >= quizData.length) {
+    showResults();
+    return;
+  }
+
+  const pct = (currentIndex / quizData.length) * 100;
+  progressBar.style.width = `${pct}%`;
+
+  const q = quizData[currentIndex];
+  container.innerHTML = `
+    <span class="level-badge">Target Level: ${q.level}</span>
+    <h3 style="margin-top: 0;">Question ${currentIndex + 1} of ${quizData.length}</h3>
+    <p><strong>${q.question}</strong></p>
+    ${q.options.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="submitAnswer()">Next</button>
+  `;
+}
+
+function submitAnswer() {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if (!selected) return alert("Please select an option.");
+
+  const choice = parseInt(selected.value);
+  const q = quizData[currentIndex];
+  const isCorrect = choice === q.answer;
+
+  userAnswersLog.push({
+    questionNumber: currentIndex + 1,
+    question: q.question,
+    topic: q.topic,
+    level: q.level,
+    options: q.options,
+    userAnswerText: q.options[choice],
+    correctAnswerText: q.options[q.answer],
+    remedial: q.remedial,
+    correct: isCorrect
+  });
+
+  if (isCorrect) {
+    score++;
+    currentIndex++;
+    renderQuestion();
+  } else {
+    const topicLabel = `[${q.level}] ${q.topic}`;
+    if (!weakTopics.includes(topicLabel)) {
+      weakTopics.push(topicLabel);
+    }
+    renderTrainingPage(q);
+  }
+}
+
+function renderTrainingPage(q) {
+  container.innerHTML = `
+    <div class="training-banner">
+      💡 <strong>Immediate Review: ${q.topic} (${q.level})</strong>
+    </div>
+    <p>${q.remedial.explanation}</p>
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+    <p><strong>Practice Drill:</strong> ${q.remedial.extraQuestion}</p>
+    ${q.remedial.extraOptions.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="extra_option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="continueFromTraining()">Continue Test</button>
+  `;
+}
+
+function continueFromTraining() {
+  currentIndex++;
+  renderQuestion();
+}
+
+function toggleDetailedResults() {
+  const detailsContainer = document.getElementById("detailed-results");
+  const toggleBtn = document.getElementById("toggle-results-btn");
+  
+  if (detailsContainer.classList.contains("hidden")) {
+    detailsContainer.classList.remove("hidden");
+    toggleBtn.textContent = "Hide Detailed Results";
+  } else {
+    detailsContainer.classList.add("hidden");
+    toggleBtn.textContent = "View Detailed Results";
+  }
+}
+
+function showResults() {
+  stopTimer();
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+
+  let assignedLevel = "A1";
+  if (score >= 27) assignedLevel = "C2";
+  else if (score >= 22) assignedLevel = "C1";
+  else if (score >= 17) assignedLevel = "B2";
+  else if (score >= 12) assignedLevel = "B1";
+  else if (score >= 6) assignedLevel = "A2";
+
+  const timeFormatted = formatTime(secondsElapsed);
+
+  let resultsHtml = `
+    <h2 style="margin-top:0;">Test Completed!</h2>
+    
+    <div class="summary-grid">
+      <div class="summary-box">
+        <span>Assigned Level</span>
+        <strong style="color: var(--primary);">${assignedLevel}</strong>
+      </div>
+      <div class="summary-box">
+        <span>Time Taken</span>
+        <strong>${timeFormatted}</strong>
+      </div>
+      <div class="summary-box">
+        <span>Score</span>
+        <strong>${score} / ${userAnswersLog.length} <small style="font-size:0.75rem; color:#64748b;">(of ${quizData.length})</small></strong>
+      </div>
+    </div>
+
+    ${weakTopics.length > 0 ? `
+      <div class="weak-list">
+        <h4 style="margin-top:0; color: #9f1239;">Grammar Areas to Work On:</h4>
+        <ul style="margin-bottom:0; padding-left: 20px;">
+          ${weakTopics.map(topic => `<li>${topic}</li>`).join('')}
+        </ul>
+      </div>
+    ` : '<p style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:12px 16px; border-radius:8px;">🎉 Excellent! No grammatical errors detected in the completed questions.</p>'}
+
+    ${currentIndex < quizData.length ? `
+      <button class="btn" style="background: #059669; margin-bottom: 12px;" onclick="resumeTest()">Resume Test</button>
+    ` : ''}
+
+    ${userAnswersLog.length > 0 ? `
+      <button id="toggle-results-btn" class="btn-outline" onclick="toggleDetailedResults()">View Detailed Results</button>
+      <div id="detailed-results" class="hidden" style="margin-top: 20px;">
+        <h3 style="margin-top: 0;">Detailed Answer Breakdown:</h3>
+        <p style="font-size: 0.85rem; color: #64748b; margin-top: -8px; margin-bottom: 12px;">※ Click on incorrect questions to expand and view the full question and explanation.</p>
+        ${userAnswersLog.map(item => {
+          if (item.correct) {
+            return `
+              <div class="result-item result-correct">
+                ✅ <strong>Q.${item.questionNumber} [${item.level}] (${item.topic}):</strong> Correct! You answered "${item.userAnswerText}".
+              </div>`;
+          } else {
+            return `
+              <details class="result-item result-incorrect">
+                <summary>❌ <strong>Q.${item.questionNumber} [${item.level}] (${item.topic}):</strong> You chose "${item.userAnswerText}" <span style="font-size:0.8rem; text-decoration:underline; margin-left:4px;">(click to view question & explanation)</span></summary>
+                <div style="margin-top: 12px; padding: 12px; background: #ffffff; border-radius: 6px; border: 1px solid #fecaca; cursor: default;">
+                  <p style="margin: 0 0 8px 0;"><strong>Question:</strong> ${item.question}</p>
+                  <p style="margin: 0 0 4px 0; color: #991b1b;"><strong>Your answer:</strong> ${item.userAnswerText}</p>
+                  <p style="margin: 0 0 8px 0; color: #166534;"><strong>Correct answer:</strong> ${item.correctAnswerText}</p>
+                  <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
+                    ${item.remedial.explanation}
+                  </div>
+                </div>
+              </details>`;
+          }
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  container.innerHTML = resultsHtml;
+}
+
+renderWelcomeScreen();
+</script>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+    <div class="responsive">
+    </div>
+  </div>
+</div>
+<script src="js/main.js"></script>
+<script src="js/highlight-search.js"></script>
+
+</body>
+</html>
+
+
+
+
+
+
+

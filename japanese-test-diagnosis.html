@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="google" content="notranslate" />
+    <title>日本語レベル診断テスト (A1–C2)</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" charset="utf-8"></script>
+
+
+  <!-- custom css file -->
+  <link rel="stylesheet" href="css/style.css">
+
+
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #475569;
+      --secondary-hover: #334155;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --accent-bg: #fef3c7;
+      --accent-border: #f59e0b;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Meiryo", sans-serif;
+      background-color: #f8fafc;
+      color: var(--text);
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .timer-badge {
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-finish-early {
+      background: transparent;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-finish-early:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 12px;
+    }
+
+    .option-label {
+      display: block;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .option-label:hover {
+      background: #f1f5f9;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: #eff6ff;
+    }
+
+    .training-banner {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent-border);
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .weak-list {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 16px 24px;
+      margin: 16px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .summary-box strong {
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .result-item {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .result-correct { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .result-incorrect { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    
+    details.result-incorrect summary {
+      cursor: pointer;
+      user-select: none;
+    }
+    details.result-incorrect summary:hover {
+      opacity: 0.85;
+    }
+
+    .hidden { display: none; }
+  </style>
+
+
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-60445910-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-60445910-1');
+</script>
+<body>
+
+<!-- Aquí se cargará el menú automáticamente -->
+<div id="menu-container"></div>
+
+<main class="wrapper">
+  <div class="img-info">
+ <div id="results"></div>
+    <h2>Japanese Level Diagnosis Test (A1–C2)</h2>
+
+
+
+<div class="notranslate">
+
+<div class="card">
+  <div class="top-bar hidden" id="top-bar">
+    <div class="timer-badge">⏱️ <span id="timer-display">00:00</span></div>
+    <button class="btn-finish-early" onclick="finishTestNow()">テストを終了</button>
+  </div>
+  <div class="progress-bar hidden" id="progress-container"><div class="progress-fill" id="progress"></div></div>
+  <div id="quiz-container"></div>
+</div>
+
+<script>
+// ==========================================
+// 日本語テスト問題バンク (A1〜C2 各5問計30問・完全校正版)
+// ==========================================
+const quizDataOriginal = [
+  // --- レベル A1 (1 - 5) ---
+  {
+    id: "q1",
+    level: "A1",
+    topic: "助詞・否定表現",
+    question: "私は学生______ありません。",
+    options: ["では", "が", "に"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A1):</strong> 名詞の否定を表す際は「〜ではありません」を使用します。",
+      extraQuestion: "次の文の空欄に最も適するものを選択してください：「これは私______本です。」",
+      extraOptions: ["の", "に", "を"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q2",
+    level: "A1",
+    topic: "指示代名詞",
+    question: "（話者の近くにあるものを指して）「______はいくらですか。」",
+    options: ["これ", "それ", "あれ"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A1):</strong> 話者の近くにあるものには「これ」、聞き手の近くには「それ」、どちらからも遠いものには「あれ」を使います。",
+      extraQuestion: "次の文の空欄に適当なものを選んでください：「（聞き手の近くにあるペンを指して）______をください。」",
+      extraOptions: ["それ", "これ", "あれ"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q3",
+    level: "A1",
+    topic: "い形容詞の過去形",
+    question: "昨日の映画はとても______。",
+    options: ["面白かった", "面白いです", "面白くありません"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A1):</strong> 過去の出来事について述べるため、い形容詞の過去形「面白かった」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「先週のテストは難しく______。」",
+      extraOptions: ["なかった", "ないです", "ありません"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q4",
+    level: "A1",
+    topic: "動詞の現在形（習慣）",
+    question: "私は毎日朝7時に______。",
+    options: ["起きます", "起きました", "起きる"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A1):</strong> 毎日の習慣（現在の恒常的な動作）を表すには、丁寧体の現在形「起きます」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「彼は毎日コーヒーを______。」",
+      extraOptions: ["飲みます", "飲みました", "飲んだ"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q5",
+    level: "A1",
+    topic: "存在表現（あります・います）",
+    question: "部屋の中に机が二つ______。",
+    options: ["あります", "います", "おられます"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A1):</strong> 物や動かないものの存在には「あります」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「公園に子供が何人か______。」",
+      extraOptions: ["います", "あります", "します"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- レベル A2 (6 - 10) ---
+  {
+    id: "q6",
+    level: "A2",
+    topic: "動詞のた形（経験）",
+    question: "日本へ______ことがありますか。",
+    options: ["行った", "行く", "行いて"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A2):</strong> 経験を表す表現「〜たことがあります」の前には、動詞のた形を置きます。",
+      extraQuestion: "次の空欄を埋めてください：「すしを______ことがあります。」",
+      extraOptions: ["食べた", "食べる", "食べて"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q7",
+    level: "A2",
+    topic: "授受表現",
+    question: "私は友達にきれいな花を______。",
+    options: ["あげました", "くれました", "もらいました"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A2):</strong> 自分から他人へ何かを渡すときは「あげる」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「母が私に新しい靴を______。」",
+      extraOptions: ["くれた", "あげた", "もらった"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q8",
+    level: "A2",
+    topic: "比較表現",
+    question: "飛行機は新幹線______速いです。",
+    options: ["より", "と", "から"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A2):</strong> 比較の基準を示す場合には「〜より」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「リンゴはミカン______大きいです。」",
+      extraOptions: ["より", "と", "で"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q9",
+    level: "A2",
+    topic: "許可の表現",
+    question: "ここで写真を撮っても______ですか。",
+    options: ["いい", "いけない", "だめ"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A2):</strong> 許可を求める表現は「〜て形式 + もいいですか」です。",
+      extraQuestion: "次の空欄を埋めてください：「窓を開けても______ですか。」",
+      extraOptions: ["いい", "だめ", "いけない"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q10",
+    level: "A2",
+    topic: "理由・原因",
+    question: "雨が______、今日のピクニックは中止になりました。",
+    options: ["降ったので", "降るから", "降るのに"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (A2):</strong> 客観的な理由や因果関係には「〜ので」を使用します。",
+      extraQuestion: "次の空欄を埋めてください：「時間が______、映画を見に行きません。」",
+      extraOptions: ["ないので", "ないから", "ないのに"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- レベル B1 (11 - 15) ---
+  {
+    id: "q11",
+    level: "B1",
+    topic: "推量表現",
+    question: "空が暗くなってきました。午後は雨が______。",
+    options: ["降るかもしれません", "降るはずです", "降るようです"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B1):</strong> 確率は低いが起こり得る推測には「〜かもしれない」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「彼は忙しいので、今日の会議に来ない______。」",
+      extraOptions: ["かもしれない", "べきだ", "つもりだ"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q12",
+    level: "B1",
+    topic: "意志・計画",
+    question: "来年、日本へ留学する______です。",
+    options: ["つもり", "ところ", "はず"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B1):</strong> 事前に決めた自分の意志や計画には「〜つもりだ」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「週末は家でゆっくり休もう______。」",
+      extraOptions: ["と思う", "とする", "にちがいない"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q13",
+    level: "B1",
+    topic: "迷惑の受動態",
+    question: "私は昨夜、蚊に______しまいました。",
+    options: ["刺されて", "刺して", "刺させて"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B1):</strong> 被害を表す受動態では「〜に〜てしまう」の形をとります。",
+      extraQuestion: "次の空欄を埋めてください：「彼は先生に______。」",
+      extraOptions: ["褒められた", "褒めた", "褒めさせた"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q14",
+    level: "B1",
+    topic: "使役表現",
+    question: "母は私に部屋の掃除を______。",
+    options: ["させました", "させられました", "させてもらいました"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B1):</strong> 他者に何かを強制する使役の表現は「動詞の使役形 + させました」となります。",
+      extraQuestion: "次の空欄を埋めてください：「上司は部下に資料をコピー______。」",
+      extraOptions: ["させた", "された", "させる"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q15",
+    level: "B1",
+    topic: "逆接表現",
+    question: "一生懸命勉強した______、テストの点数が悪かったです。",
+    options: ["のに", "から", "ので"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B1):</strong> 予想に反する結果に対する不満や意外感を表すには「〜のに」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「薬を飲んだ______、熱が下がりません。」",
+      extraOptions: ["のに", "ため", "から"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- レベル B2 (16 - 20) ---
+  {
+    id: "q16",
+    level: "B2",
+    topic: "反実仮想（仮定）",
+    question: "もう少し早く出発してい______、電車の時間に間に合ったのに。",
+    options: ["れば", "たら", "と"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B2):</strong> 反実仮想（もし〜していれば、〜だったのに）では仮定形の「〜れば」などがよく使われます。",
+      extraQuestion: "次の空欄を埋めてください：「お金が______、新しいパソコンを買いたいのですが。」",
+      extraOptions: ["あれば", "あると", "あるなら"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q17",
+    level: "B2",
+    topic: "比況・例示",
+    question: "彼はまるで何事もなかった______顔をしていた。",
+    options: ["ような", "ように", "ようだ"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B2):</strong> 名詞を修飾する比況・例示の表現には「〜ような」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「先生が言った______に、復習をしてください。」",
+      extraOptions: ["よう", "そう", "もの"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q18",
+    level: "B2",
+    topic: "敬語・授受表現",
+    question: "忙しいところ、わざわざ来て______ありがとうございました。",
+    options: ["いただき", "くれ", "もらい"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B2):</strong> 目上の人からの行為に対する恩恵には謙譲語を用いた「〜ていただく」が適切です。",
+      extraQuestion: "次の空欄を埋めてください：「社長に貴重なアドバイスを______。」",
+      extraOptions: ["いただいた", "くれた", "あげた"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q19",
+    level: "B2",
+    topic: "傾向を表す表現",
+    question: "最近、残業が続いて少し疲れ______だ。",
+    options: ["気味", "そう", "よう"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B2):</strong> 軽くそういう傾向や状態が見られるときには「〜気味（ぎみ）」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「彼女は何か言いたさ______な表情をしていた。」",
+      extraOptions: ["げ", "気味", "らしい"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q20",
+    level: "B2",
+    topic: "必然・義務的表現",
+    question: "この状況では、契約を破棄せ______。",
+    options: ["ざるを得ない", "わけにはいかない", "しかない"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (B2):</strong> 自分の意志に反してもしなければならない状況には「〜ざるを得ない」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「予算が足りないので、計画を変更せ______。」",
+      extraOptions: ["ざるを得ない", "わけにはいかない", "きれない"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- レベル C1 (21 - 25) ---
+  {
+    id: "q21",
+    level: "C1",
+    topic: "文語的起点・契機",
+    question: "今回の新商品発表会______、海外展開を本格化させる予定だ。",
+    options: ["を契機に", "を通して", "において"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C1):</strong> 何かを良いきっかけとして新しい変化が始まる場合、「〜を契機に」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「法改正______、業界全体のルールが見直された。」",
+      extraOptions: ["を契機に", "をもとに", "をかこつけて"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q22",
+    level: "C1",
+    topic: "考慮・基準の表現",
+    question: "長期的な経済動向______、今回の政策変更は妥当だと言える。",
+    options: ["を踏まえて", "を皮切りに", "をめぐって"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C1):</strong> 過去の事実やデータを考慮・参考にする場合は「〜を踏まえて」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「安全性を第一に______、設計図を修正した。」",
+      extraOptions: ["を踏まえて", "を背景に", "を契機に"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q23",
+    level: "C1",
+    topic: "極限の感情表現",
+    question: "彼の態度は失礼______。",
+    options: ["極まりない", "禁じ得ない", "にたえない"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C1):</strong> その状態がこれ以上ないほど最高潮に達していることを表す文語表現は「〜極まりない」です。",
+      extraQuestion: "次の空欄を埋めてください：「この景色は美しさ______。」",
+      extraOptions: ["の極みだ", "にたえない", "の限りだ"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q24",
+    level: "C1",
+    topic: "強い断定",
+    question: "今回の成功は、チーム全員の努力の結果に______。",
+    options: ["ほかならない", "すぎない", "違いない"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C1):</strong> 「まさにそれ以外ではない」と強く断定する表現には「〜にほかならない」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「彼が怒っているのは、心配してくれているからに______。」",
+      extraOptions: ["ほかならない", "すぎない", "ちがいない"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q25",
+    level: "C1",
+    topic: "極端な例の強調",
+    question: "日本語が上手になるどころか、最近は簡単な漢字______忘れてしまった。",
+    options: ["さえ", "だけ", "ほど"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C1):</strong> 極端な例を持ち出して「〜さえも」と強調する場合には「〜さえ」が適切です。",
+      extraQuestion: "次の空欄を埋めてください：「彼は自分の名前______書けなかった。」",
+      extraOptions: ["さえ", "だけ", "ほど"],
+      extraAnswer: 0
+    }
+  },
+
+  // --- レベル C2 (26 - 30) ---
+  {
+    id: "q26",
+    level: "C2",
+    topic: "困難を克服する表現",
+    question: "彼は周囲の反対を______、自分の信念を貫き通した。",
+    options: ["ものともせず", "よそに", "かえりみず"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C2):</strong> 困難や障害を恐れず、それを乗り越えていく強い姿勢には「〜をものともせず」が用いられます。",
+      extraQuestion: "次の空欄を埋めてください：「度重なる失敗を______、彼女は挑戦を続けた。」",
+      extraOptions: ["ものともせず", "よそに", "経て"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q27",
+    level: "C2",
+    topic: "心情の表れ（比喩）",
+    question: "彼は「早くしろ」と______、腕時計を何度もちらちらと見た。",
+    options: ["とばかりに", "んばかりに", "かのように"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C2):</strong> 「あたかもそういう言葉を発しているかのような態度をとる」様子は「〜とばかりに」で表します。",
+      extraQuestion: "次の空欄を埋めてください：「彼女はもう帰れ______、戸口を指さした。」",
+      extraOptions: ["とばかりに", "んばかりに", "かのように"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q28",
+    level: "C2",
+    topic: "やむを得ない状況（公的表現）",
+    question: "天候の悪化により、登山隊は下山を______。",
+    options: ["余儀なくされた", "強いられた", "迫られた"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C2):</strong> やむを得ずそうせざるを得ない状況に追い込まれた公的な表現には「〜を余儀なくされる」が最適です。",
+      extraQuestion: "次の空欄を埋めてください：「経営難から、工場は閉鎖を______。」",
+      extraOptions: ["余儀なくされた", "強いられた", "迫られた"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q29",
+    level: "C2",
+    topic: "重大な条件・事情",
+    question: "これほど重要な会議と______、全員が遅刻せずに出席しなければならない。",
+    options: ["あっては", "いえば", "すれば"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C2):</strong> 「特別で重大な状況だからこそ、当然こうすべきだ」という条件・事情を表すには「〜とあっては」を使います。",
+      extraQuestion: "次の空欄を埋めてください：「年に一度のイベントと______、会場は大変な混雑だ。」",
+      extraOptions: ["あっては", "なれば", "すれば"],
+      extraAnswer: 0
+    }
+  },
+  {
+    id: "q30",
+    level: "C2",
+    topic: "感情の表出（文語）",
+    question: "そのような不条理な決定には、憤り______。",
+    options: ["を禁じ得ない", "極まりない", "にたえない"],
+    answer: 0,
+    remedial: {
+      explanation: "<strong>文法規則 (C2):</strong> 感情が胸に込み上げて抑えられない状態を表す文語的な定型表現は「〜を禁じ得ない」です。",
+      extraQuestion: "次の空欄を埋めてください：「彼の無礼な態度には不快感を______。」",
+      extraOptions: ["禁じ得ない", "極まりない", "堪えない"],
+      extraAnswer: 0
+    }
+  }
+];
+
+let quizData = [];
+let currentIndex = 0;
+let score = 0;
+let userAnswersLog = [];
+let weakTopics = [];
+
+// タイマー変数
+let secondsElapsed = 0;
+let timerInterval = null;
+
+const container = document.getElementById("quiz-container");
+const progressBar = document.getElementById("progress");
+const progressContainer = document.getElementById("progress-container");
+const timerDisplay = document.getElementById("timer-display");
+const topBar = document.getElementById("top-bar");
+
+function shuffleQuestionsAndOptions() {
+  quizData = quizDataOriginal.map(q => {
+    let indexedOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+    
+    for (let i = indexedOptions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+    }
+    
+    const newOptions = indexedOptions.map(item => item.text);
+    const newAnswerIndex = indexedOptions.findIndex(item => item.isCorrect);
+    
+    return {
+      ...q,
+      options: newOptions,
+      answer: newAnswerIndex
+    };
+  });
+}
+
+function startTimer() {
+  if (!timerInterval) {
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      timerDisplay.textContent = formatTime(secondsElapsed);
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function formatTime(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function renderWelcomeScreen() {
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+  
+  container.innerHTML = `
+    <h2 style="margin-top:0; color: #1e293b;">日本語レベル診断テスト</h2>
+    <p>インタラクティブな日本語力診断テスト（A1〜C2）へようこそ。このテストでは文法力を正確に評価し、不正解だった場合には即座に解説やミニ復習問題を提供します。</p>
+    <p>内蔵のタイマーで完了までにかかる合計時間を測定します。</p>
+    <button class="btn" onclick="startTest()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      テストを開始する
+    </button>
+  `;
+}
+
+function startTest() {
+  shuffleQuestionsAndOptions();
+  
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function finishTestNow() {
+  if (userAnswersLog.length === 0) {
+    if (!confirm("まだ問題に回答していません。本当にテストを終了しますか？")) return;
+  } else {
+    if (!confirm("ここでテストを終了して結果を表示しますか？")) return;
+  }
+  showResults();
+}
+
+function resumeTest() {
+  topBar.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  startTimer();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentIndex >= quizData.length) {
+    showResults();
+    return;
+  }
+
+  const pct = (currentIndex / quizData.length) * 100;
+  progressBar.style.width = `${pct}%`;
+
+  const q = quizData[currentIndex];
+  container.innerHTML = `
+    <span class="level-badge">目標レベル: ${q.level}</span>
+    <h3 style="margin-top: 0;">第 ${currentIndex + 1} 問 / 全 ${quizData.length} 問</h3>
+    <p><strong>${q.question}</strong></p>
+    ${q.options.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="submitAnswer()">次へ</button>
+  `;
+}
+
+function submitAnswer() {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if (!selected) return alert("選択肢を一つ選んでください。");
+
+  const choice = parseInt(selected.value);
+  const q = quizData[currentIndex];
+  const isCorrect = choice === q.answer;
+
+  userAnswersLog.push({
+    questionNumber: currentIndex + 1,
+    question: q.question,
+    topic: q.topic,
+    level: q.level,
+    options: q.options,
+    userAnswerText: q.options[choice],
+    correctAnswerText: q.options[q.answer],
+    remedial: q.remedial,
+    correct: isCorrect
+  });
+
+  if (isCorrect) {
+    score++;
+    currentIndex++;
+    renderQuestion();
+  } else {
+    const topicLabel = `[${q.level}] ${q.topic}`;
+    if (!weakTopics.includes(topicLabel)) {
+      weakTopics.push(topicLabel);
+    }
+    renderTrainingPage(q);
+  }
+}
+
+function renderTrainingPage(q) {
+  container.innerHTML = `
+    <div class="training-banner">
+      💡 <strong>即時復習: ${q.topic} (${q.level})</strong>
+    </div>
+    <p>${q.remedial.explanation}</p>
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+    <p><strong>ミニ練習問題:</strong> ${q.remedial.extraQuestion}</p>
+    ${q.remedial.extraOptions.map((opt, i) => `
+      <label class="option-label">
+        <input type="radio" name="extra_option" value="${i}"> ${opt}
+      </label>
+    `).join('')}
+    <button class="btn" onclick="continueFromTraining()">テストを続ける</button>
+  `;
+}
+
+function continueFromTraining() {
+  currentIndex++;
+  renderQuestion();
+}
+
+function toggleDetailedResults() {
+  const detailsContainer = document.getElementById("detailed-results");
+  const toggleBtn = document.getElementById("toggle-results-btn");
+  
+  if (detailsContainer.classList.contains("hidden")) {
+    detailsContainer.classList.remove("hidden");
+    toggleBtn.textContent = "詳細を隠す";
+  } else {
+    detailsContainer.classList.add("hidden");
+    toggleBtn.textContent = "詳細な結果を表示する";
+  }
+}
+
+function showResults() {
+  stopTimer();
+  topBar.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+
+  // 30点満点のレベル判定スケール
+  let assignedLevel = "A1";
+  if (score >= 27) assignedLevel = "C2";
+  else if (score >= 22) assignedLevel = "C1";
+  else if (score >= 17) assignedLevel = "B2";
+  else if (score >= 12) assignedLevel = "B1";
+  else if (score >= 6) assignedLevel = "A2";
+
+  const timeFormatted = formatTime(secondsElapsed);
+
+  let resultsHtml = `
+    <h2 style="margin-top:0;">テスト完了！</h2>
+    
+    <div class="summary-grid">
+      <div class="summary-box">
+        <span>判定レベル</span>
+        <strong style="color: var(--primary);">${assignedLevel}</strong>
+      </div>
+      <div class="summary-box">
+        <span>所要時間</span>
+        <strong>${timeFormatted}</strong>
+      </div>
+      <div class="summary-box">
+        <span>スコア</span>
+        <strong>${score} / ${userAnswersLog.length} <small style="font-size:0.75rem; color:#64748b;">(全 ${quizData.length} 問中)</small></strong>
+      </div>
+    </div>
+
+    ${weakTopics.length > 0 ? `
+      <div class="weak-list">
+        <h4 style="margin-top:0; color: #9f1239;">復習が必要な文法分野:</h4>
+        <ul style="margin-bottom:0; padding-left: 20px;">
+          ${weakTopics.map(topic => `<li>${topic}</li>`).join('')}
+        </ul>
+      </div>
+    ` : '<p style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:12px 16px; border-radius:8px;">🎉 素晴らしいです！完了した問題に文法的な誤りはありませんでした。</p>'}
+
+    ${currentIndex < quizData.length ? `
+      <button class="btn" style="background: #059669; margin-bottom: 12px;" onclick="resumeTest()">テストを再開する</button>
+    ` : ''}
+
+    ${userAnswersLog.length > 0 ? `
+      <button id="toggle-results-btn" class="btn-outline" onclick="toggleDetailedResults()">詳細な結果を表示する</button>
+      <div id="detailed-results" class="hidden" style="margin-top: 20px;">
+        <h3 style="margin-top: 0;">回答の詳細内訳:</h3>
+        <p style="font-size: 0.85rem; color: #64748b; margin-top: -8px; margin-bottom: 12px;">※ 間違えた問題をクリックすると、問題全体と解説が展開されます。</p>
+        ${userAnswersLog.map(item => {
+          if (item.correct) {
+            return `
+              <div class="result-item result-correct">
+                ✅ <strong>第${item.questionNumber}問 [${item.level}] (${item.topic}):</strong> 正解！「${item.userAnswerText}」と選びました。
+              </div>`;
+          } else {
+            return `
+              <details class="result-item result-incorrect">
+                <summary>❌ <strong>第${item.questionNumber}問 [${item.level}] (${item.topic}):</strong> 「${item.userAnswerText}」を選択しました <span style="font-size:0.8rem; text-decoration:underline; margin-left:4px;">(クリックして問題と解説を見る)</span></summary>
+                <div style="margin-top: 12px; padding: 12px; background: #ffffff; border-radius: 6px; border: 1px solid #fecaca; cursor: default;">
+                  <p style="margin: 0 0 8px 0;"><strong>問題:</strong> ${item.question}</p>
+                  <p style="margin: 0 0 4px 0; color: #991b1b;"><strong>あなたの回答:</strong> ${item.userAnswerText}</p>
+                  <p style="margin: 0 0 8px 0; color: #166534;"><strong>正解:</strong> ${item.correctAnswerText}</p>
+                  <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.9rem;">
+                    ${item.remedial.explanation}
+                  </div>
+                </div>
+              </details>`;
+          }
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  container.innerHTML = resultsHtml;
+}
+
+// 起動時にウェルカム画面を日本語で表示
+renderWelcomeScreen();
+</script>
+</div>
+
+
+    <div class="responsive">
+    </div>
+  </div>
+</div>
+
+<button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+<script src="js/main.js"></script>
+<script src="js/highlight-search.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="google" content="notranslate" />
+<title>Rodare</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" charset="utf-8"></script>
+
+
+  <!-- custom css file -->
+  <link rel="stylesheet" href="css/style.css">
+
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-60445910-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-60445910-1');
+</script>
+<body>
+
+<!-- Aquí se cargará el menú automáticamente -->
+<div id="menu-container"></div>
+
+
+<main class="wrapper">
+  <div class="img-info">
+    <div id="results"></div>
+    <h2>Sign-up for a course</h2>
+            
+    <!-- Usunięto notranslate z kontenera selectów, aby GTranslate mógł przetłumaczyć opcje -->
+    <div class="course-selection" style="display: inline;">
+      <select id="input" onchange="courseLevel()">
+        <option value="select course">select course</option>
+        <option value="Spanish">Spanish</option>
+        <option value="Japanese">Japanese</option>
+        <option value="English">English</option>
+        <option value="Piano">Piano</option>
+      </select>
+                
+      <select id="output" onchange="courseRedirect()">
+        <option value="select level">select level</option>
+      </select>
+    </div>
+
+    <p>Choose a course and a level from the dropdown menus above.</p>
+  </div>
+</main>
+    <div class="responsive">
+    </div>
+
+<!-- Botón para alternar Dark Mode -->
+<button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+<script src="js/main.js"></script>
+<script src="js/highlight-search.js"></script>
+
+</body>
+</html>
