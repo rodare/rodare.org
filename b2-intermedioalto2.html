@@ -32,28 +32,18 @@
 <div id="results"></div>
             <p><h1>Sign-up for a course</h1></p>
             <div class="course-selection" style="display: inline;">
-            <select id="input" onchange="courseLevel()">
-                      <option>Spanish</option>
-                      <option>Japanese</option>
-                      <option>English</option>
-                      <option>Piano</option>
-                      <option>select course</option>
-                    </select>
-            		   <select id="output" onchange="levelModality()">
-                     <option>B2(intermedio alto)</option>
-                     <option>C1(avanzado)</option>
-                     <option>C2(muy avanzado)</option>
-                     <option>A1(iniciación)</option>
-                     <option>A2(básico)</option>
-                     <option>B1(intermedio)</option>
-                   <option>select level</option>
-            		</select>
-            			<select id="output2" onchange="courseRedirect()">
-                    <option>Stationary</option>
-                    <option>Online</option>
-                    <option>select modality</option>
-                </select>
-                  </div>
+              <select id="input" onchange="courseLevel()">
+                <option value="select course">select course</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Japanese">Japanese</option>
+                <option value="English">English</option>
+                <option value="Piano">Piano</option>
+              </select>
+
+              <select id="output" onchange="courseRedirect()">
+                <option value="select level">select level</option>
+              </select>
+            </div>
               <p><h2>Spanish B2(upper-intermediate) Stationary</h2></p>
               <p>After a B2 level you master the last grammar contents and enrich extremely your vocabulary. You also start understanding figurative speech and learn many Spanish expressions. You can understand the main ideas of complex text on both concrete and abstract topics, including technical discussions in their field of specialization. You can also interact with a degree of fluency and spontaneity that makes regular interaction with native speakers quite possible without strain for either party. You can produce clear, detailed text on a wide range of subjects and explain a viewpoint on a topical issue giving the advantages and disadvantages of various options.
                 <button onclick="toggleContent74()" style="background-color:blue;color:white;">Read More</button>

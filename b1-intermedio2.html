@@ -32,28 +32,18 @@
 <div id="results"></div>
             <p><h1>Sign-up for a course</h1></p>
             <div class="course-selection" style="display: inline;">
-            <select id="input" onchange="courseLevel()">
-                      <option>Spanish</option>
-                      <option>Japanese</option>
-                      <option>English</option>
-                      <option>Piano</option>
-                      <option>select course</option>
-                    </select>
-            		   <select id="output" onchange="levelModality()">
-                     <option>B1(intermedio)</option>
-                     <option>B2(intermedio alto)</option>
-                     <option>C1(avanzado)</option>
-                     <option>C2(muy avanzado)</option>
-                     <option>A1(iniciación)</option>
-                     <option>A2(básico)</option>
-                   <option>select level</option>
-            		</select>
-            			<select id="output2" onchange="courseRedirect()">
-                    <option>Stationary</option>
-                    <option>Online</option>
-                    <option>select modality</option>
-                </select>
-                  </div>
+              <select id="input" onchange="courseLevel()">
+                <option value="select course">select course</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Japanese">Japanese</option>
+                <option value="English">English</option>
+                <option value="Piano">Piano</option>
+              </select>
+
+              <select id="output" onchange="courseRedirect()">
+                <option value="select level">select level</option>
+              </select>
+            </div>
               <p><h2>Spanish B1(intermediate) Stationary</h2></p>
               <p>We are getting closer to the typical "medium level" that is boasted in many curricula without being accredited by any institution. At this level the speaker must be able to engage in conversation with native speakers in everyday life situations (work, school, a restaurant). Abstract vocabulary begins to be mastered and the speaker can describe his experiences or events that have happened to him in the past. He can talk about dreams, ambitions, and hopes for the future. He is able to express his opinion on blueprints and give explanations for his actions.
                 <button onclick="toggleContent70()" style="background-color:blue;color:white;">Read More</button>

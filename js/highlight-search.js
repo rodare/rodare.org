@@ -1,83 +1,3 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const params = new URLSearchParams(window.location.search);
-  const highlightTerm = params.get("highlight");
-
-  if (highlightTerm) {
-    const posts = document.querySelectorAll(".post");
-    for (const post of posts) {
-      // Find the text node to highlight before expanding the content
-      const mark = highlightFirstMatch(post, highlightTerm);
-
-      if (mark) {
-        const moreContent = post.querySelector(".more");
-        // Ensure the content is visible to reveal the highlighted text
-        if (moreContent && moreContent.style.display !== "block") {
-          const readMoreButton = post.querySelector('.read');
-          if (readMoreButton) {
-            readMoreButton.click();
-          }
-        }
-        // Scroll to the newly created mark element
-        mark.scrollIntoView({ behavior: "smooth", block: "center" });
-        break; // Stop after finding the first match
-      }
-    }
-  }
-});
-
-
-let searchIndex = [];
-
-fetch('search.json')
-  .then(response => response.json())
-  .then(data => {
-    searchIndex = data;
-  });
-
-document.getElementById('searchBox').addEventListener('input', function () {
-  const query = this.value.trim();
-  const resultsDiv = document.getElementById('results');
-  resultsDiv.innerHTML = '';
-
-  if (!query) return;
-
-  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-
-  const results = searchIndex.filter(item =>
-    regex.test(item.title) || regex.test(item.text)
-  );
-
-  // Scroll to top so results are visible
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-
-  results.forEach(result => {
-    const textLower = result.text.toLowerCase();
-    const queryLower = query.toLowerCase();
-    const matchIndex = textLower.indexOf(queryLower);
-
-    let snippet = '';
-
-    if (matchIndex !== -1) {
-      const start = Math.max(0, matchIndex - 50);
-      const end = Math.min(result.text.length, matchIndex + query.length + 50);
-      snippet = result.text.substring(start, end);
-    } else {
-      snippet = result.text.substring(0, 100);
-    }
-
-    const highlightedSnippet = snippet.replace(regex, '<mark>$1</mark>');
-    const highlightedTitle = result.title.replace(regex, '<mark>$1</mark>');
-
-    const div = document.createElement('div');
-    div.innerHTML = `
-      <h3><a href="${result.url}?highlight=${encodeURIComponent(query)}">${highlightedTitle}</a></h3>
-      <p>...${highlightedSnippet}...</p>
-    `;
-    resultsDiv.appendChild(div);
-  });
-});
-
-
 (function () {
   function removeDiacritics(s) {
     return s && s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : (s || '');
@@ -191,13 +111,17 @@ document.getElementById('searchBox').addEventListener('input', function () {
   window.addEventListener('load', () => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const term = params.get('highlight');
-      if (!term) return;
+      const terms = (params.get('highlight') || '').trim().split(/\s+/).filter(Boolean);
+      if (!terms.length) return;
 
       const container = document.querySelector('main') || document.querySelector('.wrapper') || document.body;
       if (!container) return;
 
-      const mark = highlightFirstMatch(container, term);
+      let mark = null;
+      for (const term of terms) {
+        mark = highlightFirstMatch(container, term);
+        if (mark) break;
+      }
       if (!mark) return;
 
       const more = mark.closest('.more');

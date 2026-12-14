@@ -1,174 +1,198 @@
 #!/usr/bin/env python3
-import os
-import re
-import json
 import argparse
+import json
+import re
+import sys
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs, urlunparse
-import requests
-from bs4 import BeautifulSoup
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlparse, urlunparse
+from urllib.request import Request, urlopen
 
-GOOGLE_DOC_HOST = "docs.google.com"
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; RodareSearchBot/1.0; +https://example.com)"
+IGNORED_TAGS = {"script", "style", "noscript", "header", "nav", "footer"}
+VOID_TAGS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+    "meta", "param", "source", "track", "wbr", "iframe",
 }
+GOOGLE_DOC_HOST = "docs.google.com"
+USER_AGENT = "Mozilla/5.0 (compatible; RodareSearchBot/1.0)"
+GOOGLE_DOC_UI_TEXT = re.compile(
+    r"Opublikowano za pomocą Dokumentów Google|Zgłoś nadużycie|Więcej informacji|"
+    r"Automatyczne aktualizacje co 5 min|Published using Google Docs|Report abuse|"
+    r"Learn more|Automatically updates every 5 minutes",
+    re.IGNORECASE,
+)
 
-def is_google_doc_iframe(src: str) -> bool:
-    if not src:
-        return False
-    try:
-        u = urlparse(src)
-        return (GOOGLE_DOC_HOST in u.netloc) and u.path.startswith("/document/")
-    except Exception:
-        return False
 
-def build_gdoc_export_url(src: str) -> str | None:
-    """
-    Supports:
-      - /document/d/<DOC_ID>/...  -> /document/d/<DOC_ID>/export?format=txt
-      - /document/d/e/<EXPORT_ID>/pub?... -> same path but add ?output=txt
-    """
-    try:
-        u = urlparse(src)
-        path = u.path
+class VisibleTextParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.text_parts = []
+        self.headings = []
+        self.iframes = []
+        self.stack = []
+        self.heading_stack = []
+        self.title_parts = []
+        self.in_title = False
 
-        # Pattern A: /document/d/<DOC_ID>/*
-        m = re.search(r"/document/d/([^/]+)/", path)
-        if m and "/document/d/e/" not in path:
-            doc_id = m.group(1)
-            return f"https://{GOOGLE_DOC_HOST}/document/d/{doc_id}/export?format=txt"
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        ignored = tag in IGNORED_TAGS or any(parent_ignored for _, parent_ignored in self.stack)
+        if tag == "iframe" and attrs.get("src"):
+            self.iframes.append(attrs["src"])
+        if tag == "title":
+            self.in_title = True
+        if tag in {"h1", "h2", "h3"} and not ignored:
+            self.heading_stack.append((tag, []))
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, ignored))
 
-        # Pattern B: /document/d/e/<EXPORT_ID>/pub
-        if "/document/d/e/" in path:
-            # Ensure it ends with /pub (or similar), then add output=txt
-            # Keep original path, replace query with output=txt
-            query = "output=txt"
-            return urlunparse(("https", GOOGLE_DOC_HOST, path, "", query, ""))
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+        for index in range(len(self.heading_stack) - 1, -1, -1):
+            if self.heading_stack[index][0] == tag:
+                _, parts = self.heading_stack.pop(index)
+                heading = " ".join(" ".join(parts).split())
+                if heading:
+                    self.headings.append(heading)
+                break
 
+    def handle_data(self, data):
+        if self.in_title:
+            self.title_parts.append(data)
+        if any(ignored for _, ignored in self.stack):
+            return
+        self.text_parts.append(data)
+        for _, parts in self.heading_stack:
+            parts.append(data)
+
+
+def parse_html(text):
+    parser = VisibleTextParser()
+    parser.feed(text)
+    parser.close()
+    visible_text = " ".join(" ".join(parser.text_parts).split())
+    title = next(iter(parser.headings), "") or " ".join(parser.title_parts).strip()
+    return title, visible_text, parser.iframes
+
+
+def google_doc_export_url(src):
+    parsed = urlparse(src)
+    if parsed.scheme not in {"http", "https"} or parsed.hostname != GOOGLE_DOC_HOST:
         return None
-    except Exception:
-        return None
 
-def fetch_gdoc_text(export_url: str, timeout=12) -> str:
+    published = re.match(r"^/document/d/e/([^/]+)/pub/?$", parsed.path)
+    if published:
+        path = f"/document/d/e/{published.group(1)}/pub"
+        return urlunparse(("https", GOOGLE_DOC_HOST, path, "", "output=txt", ""))
+
+    private = re.match(r"^/document/d/([^/]+)/", parsed.path)
+    if private and private.group(1) != "e":
+        return f"https://{GOOGLE_DOC_HOST}/document/d/{private.group(1)}/export?format=txt"
+    return None
+
+
+def fetch_google_doc(export_url):
+    request = Request(export_url, headers={"User-Agent": USER_AGENT})
     try:
-        r = requests.get(export_url, headers=HEADERS, timeout=timeout)
-        if r.status_code == 200 and r.text.strip():
-            return r.text
-        else:
-            print(f"[WARN] Unable to fetch Google Doc text ({r.status_code}): {export_url}")
-            return ""
-    except Exception as e:
-        print(f"[WARN] Error fetching Google Doc: {export_url} -> {e}")
+        with urlopen(request, timeout=15) as response:
+            content_type = response.headers.get_content_type()
+            charset = response.headers.get_content_charset() or "utf-8"
+            body = response.read().decode(charset, errors="replace")
+    except (HTTPError, URLError, TimeoutError, OSError) as error:
+        print(f"[WARN] Could not fetch public Google Doc {export_url}: {error}", file=sys.stderr)
         return ""
 
-def extract_visible_text(el) -> str:
-    # Remove unwanted tags
-    for bad in el.find_all([
-        "script", "style", "noscript", "code", "pre", "meta", "link"
-    ]):
-        bad.decompose()
+    if content_type == "text/html":
+        _, body, _ = parse_html(body)
+    body = GOOGLE_DOC_UI_TEXT.sub(" ", body)
+    body = "\n".join(" ".join(line.split()) for line in body.splitlines() if line.strip())
+    if not body or "sign in" in body[:300].lower() or "request access" in body[:500].lower():
+        print(f"[WARN] Google Doc is empty or not publicly readable: {export_url}", file=sys.stderr)
+        return ""
+    return body
 
-    # Remove inline event handler attributes (onclick, onload, etc.)
-    for tag in el.find_all(True):  # all tags
-        atts = list(tag.attrs.keys())
-        for a in atts:
-            if a.lower().startswith("on"):  # onclick, onerror, etc.
-                del tag[a]
 
-    text = el.get_text(" ", strip=True)
+def index_site(root, output_path):
+    records = []
+    documents = {}
+    excluded_dirs = {".git", "node_modules", "__pycache__"}
 
-    # Strip weird JS-like tokens that sometimes sneak through
-    text = re.sub(r"[;{}()=<>]+", " ", text)
-    text = re.sub(r"\b(function|var|let|const|return|if|else|new|document|window)\b", " ", text, flags=re.I)
-    text = re.sub(r"\s+", " ", text)
+    for path in sorted(root.rglob("*.html")):
+        relative = path.relative_to(root)
+        if any(part.startswith(".") or part in excluded_dirs for part in relative.parts):
+            continue
+        if path.name.startswith("search ") or path.name in {"search.html", "doc-viewer.html"}:
+            continue
 
-    return text.strip()
+        try:
+            source = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as error:
+            print(f"[WARN] Could not read {relative}: {error}", file=sys.stderr)
+            continue
 
-def process_html_file(html_path: Path, site_root: Path) -> list[dict]:
-    items = []
-    html = html_path.read_text(encoding="utf-8", errors="ignore")
-    soup = BeautifulSoup(html, "lxml")
+        title, text, iframe_urls = parse_html(source)
+        if not text:
+            continue
+        title = title or path.stem.replace("-", " ")
+        site_url = quote(relative.as_posix(), safe="/")
+        records.append({"title": title, "url": site_url, "text": text})
 
-    # Prefer per-post entries (div.post). If none, index the entire page.
-    posts = soup.select(".post")
-    if not posts:
-        # Single entry for whole page
-        title = (soup.title.string.strip() if soup.title and soup.title.string else html_path.stem)
-        text = extract_visible_text(soup)
-        gdoc_text = ""
+        for iframe_url in iframe_urls:
+            export_url = google_doc_export_url(iframe_url)
+            if not export_url:
+                continue
+            if export_url not in documents:
+                documents[export_url] = {
+                    "title": "",
+                    "url": urlunparse((*urlparse(iframe_url)[:4], "", "")),
+                    "page_title": title,
+                }
 
-        for iframe in soup.find_all("iframe"):
-            src = iframe.get("src")
-            if is_google_doc_iframe(src):
-                export_url = build_gdoc_export_url(src)
-                if export_url:
-                    gdoc_text += "\n" + fetch_gdoc_text(export_url)
-
-        rel_url = "/" + str(html_path.relative_to(site_root)).replace(os.sep, "/")
-        items.append({
+    for export_url, document in documents.items():
+        text = fetch_google_doc(export_url)
+        if not text:
+            continue
+        words = text.split()
+        title = ""
+        for word_count in range(1, min(12, len(words) // 2 + 1)):
+            if words[:word_count] == words[word_count:word_count * 2]:
+                title = " ".join(words[:word_count])
+                break
+        if not title:
+            title = " ".join(words[:8]) or document["page_title"]
+        records.append({
             "title": title,
-            "url": rel_url,
-            "text": (text + "\n" + gdoc_text).strip()
-        })
-        return items
-
-    # Many posts on the same page
-    for post in posts:
-        # Title priority: h2 inside post -> page <title> -> filename
-        h2 = post.find(["h1", "h2", "h3"])
-        title = h2.get_text(" ", strip=True) if h2 else (soup.title.string.strip() if soup.title and soup.title.string else html_path.stem)
-
-        text = extract_visible_text(post)
-        gdoc_text = ""
-
-        # Find embedded Google Docs just in this post
-        for iframe in post.find_all("iframe"):
-            src = iframe.get("src")
-            if is_google_doc_iframe(src):
-                export_url = build_gdoc_export_url(src)
-                if export_url:
-                    gdoc_text += "\n" + fetch_gdoc_text(export_url)
-
-        rel_url = "/" + str(html_path.relative_to(site_root)).replace(os.sep, "/")
-        items.append({
-            "title": title,
-            "url": rel_url,   # You could add an anchor if you add ids to each post
-            "text": (text + "\n" + gdoc_text).strip()
+            "url": document["url"],
+            "text": text,
+            "kind": "Google Doc",
         })
 
-    return items
+    output_path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+    print(f"Wrote {len(records)} search records to {output_path}")
+    print(f"Indexed {len(documents)} published Google Docs.")
+
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate search.json with Google Docs text included.")
-    ap.add_argument("--root", default=".", help="Site root to scan (default: .)")
-    ap.add_argument("--out", default="search.json", help="Output JSON path (default: search.json)")
-    ap.add_argument("--include", nargs="*", default=[".html", ".htm"], help="File extensions to include")
-    ap.add_argument("--exclude", nargs="*", default=["/node_modules/", "/.git/"], help="Folders to exclude (substring match)")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(
+        description="Build the website search index, including publicly published Google Docs."
+    )
+    parser.add_argument("--root", default=".", help="Site root to scan (default: current directory)")
+    parser.add_argument("--out", default="search.json", help="Output JSON filename (default: search.json)")
+    args = parser.parse_args()
 
     root = Path(args.root).resolve()
-    all_items = []
+    output_path = Path(args.out)
+    if not output_path.is_absolute():
+        output_path = root / output_path
+    index_site(root, output_path)
 
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        if not any(str(path).lower().endswith(ext) for ext in args.include):
-            continue
-        pstr = str(path)
-        if any(ex in pstr for ex in args.exclude):
-            continue
-        try:
-            items = process_html_file(path, root)
-            all_items.extend(items)
-            print(f"[OK] {path} -> {len(items)} item(s)")
-        except Exception as e:
-            print(f"[ERROR] {path}: {e}")
-
-    # Write JSON
-    out_path = Path(args.out)
-    out_path.write_text(json.dumps(all_items, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\nWrote {len(all_items)} records to {out_path}")
 
 if __name__ == "__main__":
     main()

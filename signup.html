@@ -32,22 +32,20 @@
 <div id="results"></div>
                   <p><h1>Sign-up for a course</h1></p>
             <div class="course-selection" style="display: inline;">
-            <select id="input" onchange="courseLevel()">
-                        <option>select course</option>
-                        <option>Spanish</option>
-                        <option>Japanese</option>
-                        <option>English</option>
-                        <option>Piano</option>
-                    </select>
-            		  <select id="output" onchange="levelModality()">
-                     <option>select level</option>
-            		</select>
-                <select id="output2" onchange="courseRedirect()">
-                  <option>select modality</option>
-             </select>
+              <select id="input" onchange="courseLevel()">
+                <option value="select course">select course</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Japanese">Japanese</option>
+                <option value="English">English</option>
+                <option value="Piano">Piano</option>
+              </select>
+
+              <select id="output" onchange="courseRedirect()">
+                <option value="select level">select level</option>
+              </select>
             </div>
 
-            <p>Choose a course, a level and a modality from the dropdown menus above. </p>
+            <p>Choose a course and a level from the dropdown menus above.</p>
 </div>
         </article>
 </main>

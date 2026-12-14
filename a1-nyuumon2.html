@@ -31,29 +31,19 @@
   <article class="img-info">
 <div id="results"></div>
                   <p><h1>Sign-up for a course</h1></p>
-                  <div class="course-selection" style="display: inline;">
-                  <select id="input" onchange="courseLevel()">
-                            <option>Japanese</option>
-                            <option>Spanish</option>
-                            <option>English</option>
-                            <option>Piano</option>
-                            <option>select course</option>
-                          </select>
-                  		   <select id="output" onchange="levelModality()">
-                           <option>A1(入門)</option>
-                           <option>A2(N5)</option>
-                           <option>B1(N4)</option>
-                           <option>B2(N3)</option>
-                           <option>C1(N2)</option>
-                           <option>C2(N1)</option>
-                           <option>select level</option>
-                  		</select>
-                  			<select id="output2" onchange="courseRedirect()">
-                          <option>Stationary</option>
-                          <option>Online</option>
-                          <option>select modality</option>
-                      </select>
-                        </div>
+            <div class="course-selection" style="display: inline;">
+              <select id="input" onchange="courseLevel()">
+                <option value="select course">select course</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Japanese">Japanese</option>
+                <option value="English">English</option>
+                <option value="Piano">Piano</option>
+              </select>
+
+              <select id="output" onchange="courseRedirect()">
+                <option value="select level">select level</option>
+              </select>
+            </div>
                     <p><h2>Japanese A1(Nyuumon) Stationary</h2></p>
                     <p>The introductory Japanese A1(Nyuumon) is a full introduction to the Japanese culture and language, briefly covering its historical origins, relations with the neighboring cultures and languages, preparing the learner to a fully immersion in the japanese language from scratch. The course also covers the Japanese alphabets: Hiragana and Katakana, for a fast and efficient learning of their reading and writing.
 

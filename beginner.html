@@ -31,25 +31,19 @@
   <article class="img-info">
 <div id="results"></div>
             <p><h1>Sign-up for a course</h1></p>
-            <div "course-selection" style="display: inline;">
-            <select id="input" onchange="courseLevel()">
-                      <option>Piano</option>
-                      <option>Japanese</option>
-                      <option>English</option>
-                      <option>Spanish</option>
-                      <option>select course</option>
-                    </select>
-            		   <select id="output" onchange="levelModality()">
-                     <option>Beginner</option>
-                     <option>Basic</option>
-                     <option>select level</option>
-            		</select>
-            			<select id="output2" onchange="courseRedirect()">
-                    <option>Online</option>
-                    <option>Stationary</option>
-                    <option>select modality</option>
-                </select>
-                  </div>
+            <div class="course-selection" style="display: inline;">
+              <select id="input" onchange="courseLevel()">
+                <option value="select course">select course</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Japanese">Japanese</option>
+                <option value="English">English</option>
+                <option value="Piano">Piano</option>
+              </select>
+
+              <select id="output" onchange="courseRedirect()">
+                <option value="select level">select level</option>
+              </select>
+            </div>
               <p><h2>Piano Beginner Online</h2></p>
               </div>
   </article>

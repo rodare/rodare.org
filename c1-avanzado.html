@@ -32,28 +32,18 @@
 <div id="results"></div>
             <p><h1>Sign-up for a course</h1></p>
             <div class="course-selection" style="display: inline;">
-            <select id="input" onchange="courseLevel()">
-                      <option>Spanish</option>
-                      <option>Japanese</option>
-                      <option>English</option>
-                      <option>Piano</option>
-                      <option>select course</option>
-                    </select>
-            		   <select id="output" onchange="levelModality()">
-                     <option>C1(avanzado)</option>
-                     <option>C2(muy avanzado)</option>
-                     <option>A1(iniciación)</option>
-                     <option>A2(básico)</option>
-                     <option>B1(intermedio)</option>
-                     <option>B2(intermedio alto)</option>
-                     <option>select level</option>
-            		</select>
-            			<select id="output2" onchange="courseRedirect()">
-                    <option>Online</option>
-                    <option>Stationary</option>
-                    <option>select modality</option>
-                </select>
-                  </div>
+              <select id="input" onchange="courseLevel()">
+                <option value="select course">select course</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Japanese">Japanese</option>
+                <option value="English">English</option>
+                <option value="Piano">Piano</option>
+              </select>
+
+              <select id="output" onchange="courseRedirect()">
+                <option value="select level">select level</option>
+              </select>
+            </div>
               <p><h2>Español C1(avanzado) Online</h2></p>
               <p>Learning a C1 level is about reaching the highest level a non-native speaker can achieve. You can understand a wide range of demanding, longer clauses, and recognize implicit meaning; express ideas fluently and spontaneously without much obvious searching for expressions; use language flexibly and effectively for social, academic and professional purposes. You can also produce clear, well-structured, detailed text on complex subjects, showing controlled use of organizational patterns, connectors and cohesive devices.
                 <button onclick="toggleContent76()" style="background-color:blue;color:white;">Read More</button>

@@ -2,11 +2,11 @@
     <!-- Logo con clase notranslate para que el nombre Rodare nunca se traduzca -->
     <a href="index.html" class="logo notranslate">Rodare</a>
 
-    <input type="checkbox" id="menu-bar">
-    <label for="menu-bar">Menu</label>
-
-    <img class="img-banner" src="images/banner2b.jpg" alt="libros">
-    <img class="img-banner2" src="images/banner4.jpg" alt="libros2">
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-navigation" aria-expanded="false">
+        <span class="menu-icon-line"></span>
+        <span class="menu-icon-line"></span>
+        <span class="menu-icon-line"></span>
+    </button>
 
     <div class="translate">
         <!-- GTranslate: https://gtranslate.io/ -->        
@@ -16,7 +16,7 @@
     </div>
     <!-- end of GTranslate-->
 
-    <nav class="dropdown">
+    <nav class="dropdown" id="site-navigation">
         <ul>
           <li><a href="offer.html">offer</a>
             <ul>
@@ -71,6 +71,9 @@
     </nav>
 
     <div class="search-container">         
-        <input type="text" id="searchBox" placeholder="Type to search...">
+        <input type="search" id="searchBox" data-site-search="suggestions" aria-label="Search this website" aria-controls="siteSearchResults" aria-expanded="false" autocomplete="off" placeholder="Search this website...">
+        <div id="siteSearchResults" class="site-search-results" role="region" aria-label="Search suggestions" hidden></div>
     </div>
+
+    <script src="js/site-search.js"></script>
 </header>

@@ -10,6 +10,15 @@ document.addEventListener("DOMContentLoaded", function() {
       const container = document.getElementById("menu-container");
       container.innerHTML = data;
 
+      const menuToggle = container.querySelector(".menu-toggle");
+      const navigation = container.querySelector("#site-navigation");
+      menuToggle.addEventListener("click", function() {
+        const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
+        menuToggle.setAttribute("aria-expanded", String(!isExpanded));
+        menuToggle.setAttribute("aria-label", isExpanded ? "Open menu" : "Close menu");
+        navigation.classList.toggle("is-open", !isExpanded);
+      });
+
       // Esto es lo que evita que pierdas las banderas o scripts internos:
       // Extrae y vuelve a disparar los <script> que vienen dentro de menu.html
       const scripts = container.querySelectorAll("script");
@@ -19,6 +28,11 @@ document.addEventListener("DOMContentLoaded", function() {
           newScript.setAttribute(attr.name, attr.value);
         });
         if (oldScript.src) {
+          if (oldScript.src.includes("cdn.gtranslate.net/widgets/latest/flags.js")) {
+            newScript.addEventListener("load", function() {
+              document.dispatchEvent(new Event("gtranslate-ready"));
+            }, { once: true });
+          }
           newScript.src = oldScript.src;
         } else {
           newScript.textContent = oldScript.textContent;
@@ -30,6 +44,86 @@ document.addEventListener("DOMContentLoaded", function() {
       console.error("Error al cargar el menú:", error);
     });
 });
+
+function initializeImageLightbox() {
+  const modal = document.createElement("div");
+  modal.className = "image-modal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-hidden", "true");
+  modal.hidden = true;
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "close-modal";
+  closeButton.type = "button";
+  closeButton.setAttribute("aria-label", "Close image");
+  closeButton.textContent = "×";
+
+  const expandedImage = document.createElement("img");
+  modal.append(closeButton, expandedImage);
+  document.body.appendChild(modal);
+
+  let activeImage = null;
+  let previousBodyOverflow = "";
+
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = previousBodyOverflow;
+    if (activeImage && activeImage.isConnected) activeImage.focus();
+    activeImage = null;
+  }
+
+  function openModal(image) {
+    activeImage = image;
+    expandedImage.src = image.currentSrc || image.src;
+    expandedImage.alt = image.alt || "";
+    modal.setAttribute("aria-label", image.alt ? `Image preview: ${image.alt}` : "Image preview");
+    previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    modal.hidden = false;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    closeButton.focus();
+  }
+
+  document.querySelectorAll("img").forEach(image => {
+    if (image.closest("#menu-container, .image-modal, .gflag")) return;
+    image.classList.add("zoomable-img");
+    image.tabIndex = 0;
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-label", image.alt ? `Enlarge image: ${image.alt}` : "Enlarge image");
+  });
+
+  document.addEventListener("click", function(event) {
+    const image = event.target.closest("img");
+    if (!image || image.closest("#menu-container, .image-modal, .gflag")) return;
+    if (image.closest("a")) event.preventDefault();
+    openModal(image);
+  });
+
+  document.addEventListener("keydown", function(event) {
+    if (!modal.hidden && event.key === "Escape") {
+      closeModal();
+      return;
+    }
+
+    const image = event.target.closest && event.target.closest("img.zoomable-img");
+    if (image && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      openModal(image);
+    }
+  });
+
+  closeButton.addEventListener("click", closeModal);
+  modal.addEventListener("click", function(event) {
+    if (event.target === modal) closeModal();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initializeImageLightbox);
 
 
 $(document).ready(function(){
@@ -68,9 +162,14 @@ window.addEventListener("DOMContentLoaded", function() {
   }
 });
 
-function courseLevel() {
+function courseLevel(preferredLevel) {
   var course = document.getElementById("input").value;
   var lang = document.documentElement.lang || 'en';
+
+  if (!preferredLevel && course !== "select course") {
+    localStorage.setItem("selectedCourse", course);
+    localStorage.removeItem("selectedLevel");
+  }
   
   if (!['en', 'es', 'pl', 'ja'].includes(lang)) {
     lang = 'en';
@@ -145,6 +244,10 @@ function courseLevel() {
     string += "<option value=\"" + options[j].val + "\"" + (isTest ? " style=\"font-weight:bold;\"" : "") + ">" + options[j].text + "</option>";
   }
   document.getElementById("output").innerHTML = string;
+
+  if (preferredLevel) {
+    document.getElementById("output").value = preferredLevel;
+  }
 }
 
 function courseRedirect() {
@@ -154,6 +257,9 @@ function courseRedirect() {
   if (level === "select level" || course === "select course") {
     return;
   }
+
+  localStorage.setItem("selectedCourse", course);
+  localStorage.setItem("selectedLevel", level);
 
   if (level === "diagnostic-test-spanish") {
     location.replace("spanish-test-diagnosis.html");
@@ -194,6 +300,71 @@ function courseRedirect() {
     else if (level === "Basic") location.replace("basic.html");
   }
 }
+
+function initializeCourseSelection() {
+  var input = document.getElementById("input");
+  var output = document.getElementById("output");
+  if (!input || !output) return;
+
+  var filename = window.location.pathname.split("/").pop();
+  var pageSelections = {
+    "a1-iniciacion.html": ["Spanish", "A1(iniciación)"],
+    "a1-iniciacion2.html": ["Spanish", "A1(iniciación)"],
+    "a1-introductory.html": ["English", "A1(introductory)"],
+    "a1-introductory2.html": ["English", "A1(introductory)"],
+    "a1-nyuumon.html": ["Japanese", "A1(入門)"],
+    "a1-nyuumon2.html": ["Japanese", "A1(入門)"],
+    "a2-basic.html": ["English", "A2(basic)"],
+    "a2-basic2.html": ["English", "A2(basic)"],
+    "a2-basico.html": ["Spanish", "A2(básico)"],
+    "a2-basico2.html": ["Spanish", "A2(básico)"],
+    "a2-n5.html": ["Japanese", "A2(N5)"],
+    "a2-n52.html": ["Japanese", "A2(N5)"],
+    "b1-intermediate2.html": ["English", "B1(intermediate)"],
+    "b1-intermedio.html": ["Spanish", "B1(intermedio)"],
+    "b1-intermedio2.html": ["Spanish", "B1(intermedio)"],
+    "b1-n4.html": ["Japanese", "B1(N4)"],
+    "b1-n42.html": ["Japanese", "B1(N4)"],
+    "b2-intermedioalto.html": ["Spanish", "B2(intermedio alto)"],
+    "b2-intermedioalto2.html": ["Spanish", "B2(intermedio alto)"],
+    "b2-n3.html": ["Japanese", "B2(N3)"],
+    "b2-n32.html": ["Japanese", "B2(N3)"],
+    "b2-upperintermediate.html": ["English", "B2(upper-intermediate)"],
+    "b2-upperintermediate2.html": ["English", "B2(upper-intermediate)"],
+    "c1-advanced.html": ["English", "C1(advanced)"],
+    "c1-advanced2.html": ["English", "C1(advanced)"],
+    "c1-avanzado.html": ["Spanish", "C1(avanzado)"],
+    "c1-avanzado2.html": ["Spanish", "C1(avanzado)"],
+    "c1-n2.html": ["Japanese", "C1(N2)"],
+    "c1-n22.html": ["Japanese", "C1(N2)"],
+    "c2-muyavanzado.html": ["Spanish", "C2(muy avanzado)"],
+    "c2-muyavanzado2.html": ["Spanish", "C2(muy avanzado)"],
+    "c2-n1.html": ["Japanese", "C2(N1)"],
+    "c2-n12.html": ["Japanese", "C2(N1)"],
+    "c2-veryadvanced.html": ["English", "C2(very advanced)"],
+    "c2-veryadvanced2.html": ["English", "C2(very advanced)"],
+    "beginner.html": ["Piano", "Beginner"],
+    "beginner2.html": ["Piano", "Beginner"],
+    "intermediate.html": ["Piano", "Basic"],
+    "intermediate2.html": ["Piano", "Basic"]
+  };
+
+  var selection = pageSelections[filename];
+  if (!selection) {
+    var savedCourse = localStorage.getItem("selectedCourse");
+    var savedLevel = localStorage.getItem("selectedLevel");
+    if (savedCourse && savedLevel) {
+      selection = [savedCourse, savedLevel];
+    }
+  }
+
+  if (!selection) return;
+
+  input.value = selection[0];
+  courseLevel(selection[1]);
+}
+
+window.addEventListener("DOMContentLoaded", initializeCourseSelection);
 
 // document.addEventListener("DOMContentLoaded", () => {
 //   const params = new URLSearchParams(window.location.search);

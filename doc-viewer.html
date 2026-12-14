@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Doc | Rodare</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" charset="utf-8"></script>
+</head>
+<body>
+  <div id="menu-container"></div>
+
+  <main class="wrapper doc-viewer">
+    <a class="doc-viewer-back" id="docViewerBack" href="search.html">Back to search results</a>
+    <h1 id="docViewerTitle">Google Doc</h1>
+    <p id="docViewerStatus" role="status" aria-live="polite">
+      Loading searchable document text...
+    </p>
+    <p class="doc-viewer-note">
+      Searchable text from this document. The matching term or phrase is highlighted below; language flags translate this text. The original Google Doc remains in its source language.
+    </p>
+    <div id="docViewerText" class="doc-viewer-text"></div>
+    <details id="originalDocDetails" class="doc-viewer-original" hidden>
+      <summary>Open the original Google Doc (source language)</summary>
+      <iframe
+        id="googleDocFrame"
+        title="Original Google document"
+        class="google-doc-frame"
+        loading="lazy"
+        allowfullscreen
+      ></iframe>
+    </details>
+  </main>
+
+  <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+  <script src="js/doc-viewer.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/highlight-search.js"></script>
+</body>
+</html>
