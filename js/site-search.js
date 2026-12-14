@@ -49,18 +49,26 @@
     return phrases.concat(remainingQuery.trim().split(/\s+/).filter(Boolean));
   }
 
+  function getSearchPhrase(query) {
+    return normalize(query)
+      .replace(/["'“”‘’]/g, "")
+      .trim()
+      .replace(/\s+/g, " ");
+  }
+
   function getMatches(index, query) {
     const terms = getTerms(query);
+    const phrase = getSearchPhrase(query);
     if (!terms.length) return [];
 
     return index
       .map(record => {
-        const searchable = `${record.title} ${record.text}`;
+        const searchable = `${record.title} ${record.text}`.replace(/\s+/g, " ");
         if (!terms.every(term => searchable.includes(term))) return null;
 
         const score = terms.reduce((total, term) => {
           return total + (record.title.includes(term) ? 5 : 0) + (record.text.includes(term) ? 1 : 0);
-        }, 0);
+        }, 0) + (phrase.includes(" ") && searchable.includes(phrase) ? 20 : 0);
         return { item: record.item, score };
       })
       .filter(Boolean)
@@ -121,21 +129,28 @@
     element.appendChild(document.createTextNode(text.slice(cursor)));
   }
 
-  function makeSnippet(text, terms) {
+  function makeSnippet(text, terms, phrase) {
     const normalized = normalizedOffsets(text);
     let firstMatch = null;
 
-    terms.forEach(term => {
-      const position = normalized.text.indexOf(term);
-      if (position !== -1 && (!firstMatch || position < firstMatch.position)) {
-        firstMatch = { position, term };
-      }
-    });
+    if (phrase.includes(" ")) {
+      const position = normalized.text.indexOf(phrase);
+      if (position !== -1) firstMatch = { position, length: phrase.length };
+    }
+
+    if (!firstMatch) {
+      terms.forEach(term => {
+        const position = normalized.text.indexOf(term);
+        if (position !== -1 && (!firstMatch || position < firstMatch.position)) {
+          firstMatch = { position, length: term.length };
+        }
+      });
+    }
 
     if (!firstMatch) return text.slice(0, 180);
 
     const matchStart = normalized.offsets[firstMatch.position].start;
-    const matchEnd = normalized.offsets[firstMatch.position + firstMatch.term.length - 1].end;
+    const matchEnd = normalized.offsets[firstMatch.position + firstMatch.length - 1].end;
     const start = Math.max(0, matchStart - 65);
     const end = Math.min(text.length, matchEnd + 90);
     return `${start ? "..." : ""}${text.slice(start, end)}${end < text.length ? "..." : ""}`;
@@ -144,6 +159,7 @@
   function createResult(item, query) {
     const result = document.createElement("article");
     result.className = "site-search-result";
+    const phrase = getSearchPhrase(query);
 
     const link = document.createElement("a");
     let url = new URL(item.url, document.baseURI);
@@ -177,7 +193,7 @@
     }
 
     const snippet = document.createElement("p");
-    appendHighlightedText(snippet, makeSnippet(item.text || "", getTerms(query)), getTerms(query));
+    appendHighlightedText(snippet, makeSnippet(item.text || "", getTerms(query), phrase), getTerms(query));
     result.appendChild(snippet);
     return result;
   }

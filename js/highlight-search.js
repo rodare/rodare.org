@@ -6,20 +6,37 @@
   function findNormalizedIndexInOriginal(original, term) {
     const mapping = [];
     const normalizedChars = [];
-    for (let i = 0; i < original.length; i++) {
-      const origChar = original[i];
-      const norm = removeDiacritics(origChar) || origChar;
-      for (let j = 0; j < norm.length; j++) {
-        normalizedChars.push(norm[j]);
-        mapping.push(i);
+    let previousWasWhitespace = false;
+    for (let index = 0; index < original.length;) {
+      const character = String.fromCodePoint(original.codePointAt(index));
+      const end = index + character.length;
+
+      if (/\s/.test(character)) {
+        if (previousWasWhitespace) {
+          mapping[mapping.length - 1].end = end;
+        } else {
+          normalizedChars.push(' ');
+          mapping.push({ start: index, end });
+        }
+        previousWasWhitespace = true;
+        index = end;
+        continue;
       }
+
+      previousWasWhitespace = false;
+      const normalizedCharacter = removeDiacritics(character).toLowerCase();
+      for (let offset = 0; offset < normalizedCharacter.length; offset++) {
+        normalizedChars.push(normalizedCharacter[offset]);
+        mapping.push({ start: index, end });
+      }
+      index = end;
     }
-    const normalized = normalizedChars.join('').toLowerCase();
-    const normalizedTerm = removeDiacritics(term).toLowerCase();
+    const normalized = normalizedChars.join('');
+    const normalizedTerm = removeDiacritics(term).toLowerCase().trim().replace(/\s+/g, ' ');
     const pos = normalized.indexOf(normalizedTerm);
     if (pos === -1) return null;
-    const startOrig = mapping[pos];
-    const endOrig = mapping[pos + normalizedTerm.length - 1] + 1;
+    const startOrig = mapping[pos].start;
+    const endOrig = mapping[pos + normalizedTerm.length - 1].end;
     return { start: startOrig, end: endOrig };
   }
 
@@ -108,17 +125,27 @@
     }
   }
 
+  function normalizeSearchQuery(query) {
+    return removeDiacritics(query)
+      .toLowerCase()
+      .replace(/["'“”‘’]/g, '')
+      .trim()
+      .replace(/\s+/g, ' ');
+  }
+
   window.addEventListener('load', () => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const terms = (params.get('highlight') || '').trim().split(/\s+/).filter(Boolean);
+      const phrase = normalizeSearchQuery(params.get('highlight') || '');
+      const terms = phrase.split(/\s+/).filter(Boolean);
       if (!terms.length) return;
 
       const container = document.querySelector('main') || document.querySelector('.wrapper') || document.body;
       if (!container) return;
 
       let mark = null;
-      for (const term of terms) {
+      const candidates = phrase.includes(' ') ? [phrase, ...terms.sort((a, b) => b.length - a.length)] : terms;
+      for (const term of candidates) {
         mark = highlightFirstMatch(container, term);
         if (mark) break;
       }

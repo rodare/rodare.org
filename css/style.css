@@ -195,6 +195,28 @@ header nav ul li:hover > ul{
     box-sizing:border-box;
 }
 
+.flippity-game-embed {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.flippity-game-embed iframe {
+    display: block;
+    width: 100%;
+    min-width: 417px;
+    height: 800px;
+    border: 0;
+}
+
+@media (max-width: 600px) {
+    .flippity-game-embed iframe {
+        height: 850px;
+    }
+}
+
 
 select{
   width:190px;
