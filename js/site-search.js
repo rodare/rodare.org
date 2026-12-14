@@ -37,7 +37,16 @@
   }
 
   function getTerms(query) {
-    return normalize(query).trim().split(/\s+/).filter(Boolean);
+    const normalizedQuery = normalize(query);
+    const phrases = [];
+    const quotePattern = /"([^"]+)"|“([^”]+)”|'([^']+)'|‘([^’]+)’/g;
+    const remainingQuery = normalizedQuery.replace(quotePattern, function(match, straightDouble, curlyDouble, straightSingle, curlySingle) {
+      const phrase = straightDouble || curlyDouble || straightSingle || curlySingle;
+      if (phrase) phrases.push(phrase.trim().replace(/\s+/g, " "));
+      return " ";
+    });
+
+    return phrases.concat(remainingQuery.trim().split(/\s+/).filter(Boolean));
   }
 
   function getMatches(index, query) {
