@@ -84,44 +84,6 @@ function renderDocumentText(container, text, query) {
   }
 }
 
-let documentTextReady = false;
-let waitingForTranslationLibrary = false;
-
-function translateLoadedDocumentText() {
-  if (!documentTextReady || typeof window.doGTranslate !== "function") return;
-
-  let savedLanguage;
-  try {
-    savedLanguage = JSON.parse(localStorage.getItem("__GT_TRANSLATE_LANGS") || "null");
-  } catch (error) {
-    console.error("Could not read the saved translation language:", error);
-    return;
-  }
-
-  if (!savedLanguage || !savedLanguage.tgtLang) return;
-  const sourceLanguage = savedLanguage.srcLang || "en";
-  if (savedLanguage.tgtLang === sourceLanguage) return;
-
-  if (window.__GT && window.__GT.translator && window.__GT.translator.libReady) {
-    window.doGTranslate(`${sourceLanguage}|${savedLanguage.tgtLang}`);
-    return;
-  }
-
-  if (!window.gt_translate_script) {
-    window.doGTranslate(`${sourceLanguage}|${savedLanguage.tgtLang}`);
-  }
-
-  if (window.gt_translate_script && !waitingForTranslationLibrary) {
-    waitingForTranslationLibrary = true;
-    window.gt_translate_script.addEventListener("load", function() {
-      waitingForTranslationLibrary = false;
-      translateLoadedDocumentText();
-    }, { once: true });
-  }
-}
-
-document.addEventListener("gtranslate-ready", translateLoadedDocumentText);
-
 document.addEventListener("DOMContentLoaded", async function() {
   const params = new URLSearchParams(window.location.search);
   const documentUrl = params.get("doc");
@@ -183,8 +145,6 @@ document.addEventListener("DOMContentLoaded", async function() {
 
     if (!record || !record.text) throw new Error("Indexed document text was not found.");
     renderDocumentText(textContainer, record.text, query);
-    documentTextReady = true;
-    translateLoadedDocumentText();
     status.hidden = true;
   } catch (error) {
     console.error("Could not load indexed Google Doc text:", error);

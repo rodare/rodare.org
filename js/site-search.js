@@ -17,7 +17,7 @@
           searchState.records = data.map(item => ({
             item,
             title: normalize(item.title),
-            text: normalize(item.text)
+            text: normalize(item.text).replace(/\s+/g, " ")
           }));
           return searchState.records;
         })
@@ -123,6 +123,10 @@
       element.appendChild(document.createTextNode(text.slice(cursor, range.start)));
       const mark = document.createElement("mark");
       mark.textContent = text.slice(range.start, range.end);
+      if (/\s/.test(text[range.start - 1] || "") && /\s/.test(text[range.end] || "")) {
+        mark.classList.add("search-highlight-spaced");
+        mark.style.marginInline = "0.15em";
+      }
       element.appendChild(mark);
       cursor = range.end;
     });

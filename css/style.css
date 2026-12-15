@@ -501,6 +501,10 @@ tr:nth-child(even){
   font-weight: 700;
 }
 
+mark.search-highlight-spaced{
+  margin-inline: 0.15em;
+}
+
 .doc-viewer-original{
   margin-top: 16px;
   text-align: left;

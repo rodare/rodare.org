@@ -45,9 +45,14 @@
     if (!original || !original.trim()) return null;
     const found = findNormalizedIndexInOriginal(original, term);
     if (!found) return null;
+
     const before = document.createTextNode(original.slice(0, found.start));
     const mark = document.createElement('mark');
     mark.textContent = original.slice(found.start, found.end);
+    if (/\s/.test(original[found.start - 1] || '') && /\s/.test(original[found.end] || '')) {
+      mark.classList.add('search-highlight-spaced');
+      mark.style.marginInline = '0.15em';
+    }
     const after = document.createTextNode(original.slice(found.end));
     const parent = textNode.parentNode;
     parent.replaceChild(after, textNode);

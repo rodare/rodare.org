@@ -73,6 +73,58 @@ class VisibleTextParser(HTMLParser):
             parts.append(data)
 
 
+class GoogleDocParagraphParser(HTMLParser):
+    PARAGRAPH_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.paragraphs = []
+        self.current_parts = None
+        self.current_tag = None
+        self.stack = []
+        self.title_parts = []
+        self.in_title = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        ignored = tag in IGNORED_TAGS or any(parent_ignored for _, parent_ignored, _ in self.stack)
+        in_doc_content = "doc-content" in attrs.get("class", "").split() or any(
+            is_doc_content for _, _, is_doc_content in self.stack
+        )
+
+        if tag == "title":
+            self.in_title = True
+        if not ignored and in_doc_content and self.current_parts is None and tag in self.PARAGRAPH_TAGS:
+            self.current_parts = []
+            self.current_tag = tag
+        elif not ignored and tag == "br" and self.current_parts is not None:
+            self.current_parts.append(" ")
+
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, ignored, "doc-content" in attrs.get("class", "").split()))
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        if self.current_parts is not None and tag == self.current_tag:
+            paragraph = " ".join(" ".join(self.current_parts).split())
+            if paragraph:
+                self.paragraphs.append(paragraph)
+            self.current_parts = None
+            self.current_tag = None
+
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title_parts.append(data)
+        if self.current_parts is not None and not any(ignored for _, ignored, _ in self.stack):
+            self.current_parts.append(data)
+
+
 def parse_html(text):
     parser = VisibleTextParser()
     parser.feed(text)
@@ -80,6 +132,25 @@ def parse_html(text):
     visible_text = " ".join(" ".join(parser.text_parts).split())
     title = next(iter(parser.headings), "") or " ".join(parser.title_parts).strip()
     return title, visible_text, parser.iframes
+
+
+def parse_google_doc_html(text):
+    parser = GoogleDocParagraphParser()
+    parser.feed(text)
+    parser.close()
+    title = " ".join(parser.title_parts).strip()
+    body = "\n\n".join(parser.paragraphs) or parse_html(text)[1]
+    return title, body
+
+
+def normalize_google_doc_text(text):
+    paragraphs = []
+    for block in re.split(r"\n\s*\n", text):
+        lines = [" ".join(line.split()) for line in block.splitlines() if line.strip()]
+        paragraph = " ".join(lines)
+        if paragraph:
+            paragraphs.append(paragraph)
+    return "\n\n".join(paragraphs)
 
 
 def google_doc_export_url(src):
@@ -107,16 +178,18 @@ def fetch_google_doc(export_url):
             body = response.read().decode(charset, errors="replace")
     except (HTTPError, URLError, TimeoutError, OSError) as error:
         print(f"[WARN] Could not fetch public Google Doc {export_url}: {error}", file=sys.stderr)
-        return ""
+        return "", ""
 
     if content_type == "text/html":
-        _, body, _ = parse_html(body)
+        title, body = parse_google_doc_html(body)
+    else:
+        title = ""
     body = GOOGLE_DOC_UI_TEXT.sub(" ", body)
-    body = "\n".join(" ".join(line.split()) for line in body.splitlines() if line.strip())
+    body = normalize_google_doc_text(body)
     if not body or "sign in" in body[:300].lower() or "request access" in body[:500].lower():
         print(f"[WARN] Google Doc is empty or not publicly readable: {export_url}", file=sys.stderr)
-        return ""
-    return body
+        return "", ""
+    return title, body
 
 
 def index_site(root, output_path):
@@ -156,15 +229,16 @@ def index_site(root, output_path):
                 }
 
     for export_url, document in documents.items():
-        text = fetch_google_doc(export_url)
+        doc_title, text = fetch_google_doc(export_url)
         if not text:
             continue
         words = text.split()
-        title = ""
-        for word_count in range(1, min(12, len(words) // 2 + 1)):
-            if words[:word_count] == words[word_count:word_count * 2]:
-                title = " ".join(words[:word_count])
-                break
+        title = doc_title
+        if not title:
+            for word_count in range(1, min(12, len(words) // 2 + 1)):
+                if words[:word_count] == words[word_count:word_count * 2]:
+                    title = " ".join(words[:word_count])
+                    break
         if not title:
             title = " ".join(words[:8]) or document["page_title"]
         records.append({

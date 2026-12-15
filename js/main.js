@@ -28,11 +28,6 @@ document.addEventListener("DOMContentLoaded", function() {
           newScript.setAttribute(attr.name, attr.value);
         });
         if (oldScript.src) {
-          if (oldScript.src.includes("cdn.gtranslate.net/widgets/latest/flags.js")) {
-            newScript.addEventListener("load", function() {
-              document.dispatchEvent(new Event("gtranslate-ready"));
-            }, { once: true });
-          }
           newScript.src = oldScript.src;
         } else {
           newScript.textContent = oldScript.textContent;
