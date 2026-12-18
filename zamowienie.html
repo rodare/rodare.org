@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="google" content="notranslate">
+  <title>Zamówienie – Rodare studio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" charset="utf-8"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="menu-container"></div>
+
+  <main class="wrapper">
+    <article class="img-info legal-page order-page">
+      <section id="zamowienie" class="card order-card">
+        <h1>Rodare studio – Lekcje online</h1>
+        <p class="order-description">
+          Indywidualna lekcja językowa online (60 minut)<br>
+          <strong>Cena: 110 zł</strong>
+        </p>
+
+        <form id="orderForm" class="order-form">
+          <label for="language">Wybierz język:</label>
+          <select id="language" name="language" required>
+            <option value="hiszpański">Język hiszpański – 110 zł / 60 min</option>
+            <option value="angielski">Język angielski – 110 zł / 60 min</option>
+            <option value="japoński">Język japoński – 110 zł / 60 min</option>
+          </select>
+
+          <label for="fullname">Imię i nazwisko:</label>
+          <input type="text" id="fullname" name="fullname" required placeholder="Jan Kowalski">
+
+          <label for="email">Adres e-mail:</label>
+          <input type="email" id="email" name="email" required placeholder="jan@example.com">
+
+          <label class="order-terms">
+            <input type="checkbox" id="acceptTerms" required>
+            <span>
+              Akceptuję <a href="regulamin.html" target="_blank">Regulamin</a> oraz zapoznałem(-am) się z
+              <a href="polityka-prywatnosci.html" target="_blank">Polityką prywatności</a>.
+            </span>
+          </label>
+
+          <button type="submit" class="order-submit">Zamawiam lekcję (110 zł)</button>
+        </form>
+
+        <div id="orderMessage" class="order-message" role="status" aria-live="polite" hidden></div>
+
+        <footer class="legal-page-footer">
+          <a href="regulamin.html">Regulamin</a> |
+          <a href="polityka-prywatnosci.html">Polityka prywatności</a> |
+          <a href="mailto:rodare.org@gmail.com">rodare.org@gmail.com</a>
+        </footer>
+      </section>
+    </article>
+  </main>
+
+  <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+  <script src="js/main.js"></script>
+  <script src="js/highlight-search.js"></script>
+  <script>
+    document.getElementById("orderForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      var language = document.getElementById("language").value;
+      var name = document.getElementById("fullname").value.trim();
+      var email = document.getElementById("email").value.trim();
+      var message = document.getElementById("orderMessage");
+      var subject = "Zamówienie lekcji online – Rodare studio";
+      var body = [
+        "Proszę o zamówienie indywidualnej lekcji językowej online.",
+        "Język: " + language,
+        "Imię i nazwisko: " + name,
+        "Adres e-mail: " + email,
+        "Cena: 110 zł / 60 min"
+      ].join("\n");
+      var emailLink = document.createElement("a");
+
+      emailLink.href = "mailto:rodare.org@gmail.com?subject=" +
+        encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      emailLink.textContent = "Otwórz wiadomość e-mail, aby wysłać zamówienie";
+      message.replaceChildren(
+        document.createTextNode("Aby złożyć zamówienie, "),
+        emailLink,
+        document.createTextNode(". Zamówienie zostanie wysłane dopiero po wysłaniu przygotowanej wiadomości.")
+      );
+      message.hidden = false;
+    });
+  </script>
+</body>
+</html>

@@ -123,7 +123,10 @@
       "search.html": "Search",
       "search copy.html": "Search",
       "index-kopia.html": "About",
-      "index-kopia 2.html": "About"
+      "index-kopia 2.html": "About",
+      "regulamin.html": "Regulamin",
+      "polityka-prywatnosci.html": "Polityka prywatności",
+      "zamowienie.html": "Zamówienie"
     };
     if (pageLabels[filename]) {
       return [home(), current(pageLabels[filename])];
