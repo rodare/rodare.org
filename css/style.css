@@ -161,6 +161,10 @@ header nav ul li:hover > ul{
   color: #111;
 }
 
+.diagnostic-test-container {
+  margin-top: 24px;
+}
+
 .responsive{
     width: 100%;
     /* height: 0; */

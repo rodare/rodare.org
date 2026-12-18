@@ -157,6 +157,111 @@ window.addEventListener("DOMContentLoaded", function() {
   }
 });
 
+var diagnosticTestPages = {
+  "diagnostic-test-spanish": "spanish-test-diagnosis.html",
+  "diagnostic-test-japanese": "japanese-test-diagnosis.html",
+  "diagnostic-test-english": "english-test-diagnosis.html"
+};
+
+var diagnosticTestRequestId = 0;
+
+function scopeDiagnosticTestStyles(css) {
+  return css.replace(/(^|})\s*([^{}]+)\{/g, function(match, separator, selectors) {
+    var scopedSelectors = selectors.split(",").map(function(selector) {
+      selector = selector.trim();
+      if (selector === ":root" || selector === "body") {
+        return "#diagnostic-test-content";
+      }
+      return "#diagnostic-test-content " + selector;
+    }).join(", ");
+    return separator + "\n" + scopedSelectors + " {";
+  });
+}
+
+function clearDiagnosticTest() {
+  diagnosticTestRequestId++;
+  if (window.activeDiagnosticTest) {
+    window.activeDiagnosticTest.stopTimer();
+    delete window.activeDiagnosticTest;
+  }
+
+  var container = document.getElementById("diagnostic-test-container");
+  if (container) {
+    container.hidden = true;
+    container.replaceChildren();
+  }
+
+  var styles = document.getElementById("diagnostic-test-styles");
+  if (styles) styles.remove();
+}
+
+function displayDiagnosticTest(level) {
+  var container = document.getElementById("diagnostic-test-container");
+  var testPage = diagnosticTestPages[level];
+  if (!container || !testPage) return false;
+
+  clearDiagnosticTest();
+  var requestId = diagnosticTestRequestId;
+  container.hidden = false;
+  container.textContent = "Loading diagnostic test...";
+
+  fetch(testPage)
+    .then(function(response) {
+      if (!response.ok) {
+        throw new Error("Unable to load " + testPage + ": " + response.status);
+      }
+      return response.text();
+    })
+    .then(function(html) {
+      if (requestId !== diagnosticTestRequestId) return;
+
+      var testDocument = new DOMParser().parseFromString(html, "text/html");
+      var title = testDocument.querySelector("main h2");
+      var card = testDocument.querySelector(".card");
+      var testStyles = testDocument.querySelector("head style");
+      var testScript = Array.from(testDocument.scripts).find(function(script) {
+        return !script.src && script.textContent.includes("quizDataOriginal");
+      });
+
+      if (!title || !card || !testStyles || !testScript) {
+        throw new Error("The diagnostic test page is missing required content: " + testPage);
+      }
+
+      var content = document.createElement("div");
+      content.id = "diagnostic-test-content";
+      content.className = "notranslate";
+      content.append(title.cloneNode(true), card.cloneNode(true));
+      container.replaceChildren(content);
+
+      var scopedStyles = document.createElement("style");
+      scopedStyles.id = "diagnostic-test-styles";
+      scopedStyles.textContent = scopeDiagnosticTestStyles(testStyles.textContent);
+      document.head.appendChild(scopedStyles);
+
+      var executableTest = document.createElement("script");
+      executableTest.textContent =
+        "(function() {\n" + testScript.textContent + "\n" +
+        "window.activeDiagnosticTest = { stopTimer: stopTimer };\n" +
+        "window.finishTestNow = finishTestNow;\n" +
+        "window.startTest = startTest;\n" +
+        "window.submitAnswer = submitAnswer;\n" +
+        "window.continueFromTraining = continueFromTraining;\n" +
+        "window.resumeTest = resumeTest;\n" +
+        "window.toggleDetailedResults = toggleDetailedResults;\n" +
+        "})();";
+      document.body.appendChild(executableTest);
+      executableTest.remove();
+    })
+    .catch(function(error) {
+      if (requestId !== diagnosticTestRequestId) return;
+
+      container.textContent = "The diagnostic test could not be loaded. Please try again.";
+      console.error("Error loading diagnostic test:", error);
+    });
+
+  return true;
+}
+
 function courseLevel(preferredLevel) {
   var course = document.getElementById("input").value;
   var lang = document.documentElement.lang || 'en';
@@ -242,6 +347,9 @@ function courseLevel(preferredLevel) {
 
   if (preferredLevel) {
     document.getElementById("output").value = preferredLevel;
+    displayDiagnosticTest(preferredLevel);
+  } else {
+    clearDiagnosticTest();
   }
 }
 
@@ -256,16 +364,12 @@ function courseRedirect() {
   localStorage.setItem("selectedCourse", course);
   localStorage.setItem("selectedLevel", level);
 
-  if (level === "diagnostic-test-spanish") {
-    location.replace("spanish-test-diagnosis.html");
-    return;
-  }
-  if (level === "diagnostic-test-japanese") {
-    location.replace("japanese-test-diagnosis.html");
-    return;
-  }
-  if (level === "diagnostic-test-english") {
-    location.replace("english-test-diagnosis.html");
+  if (diagnosticTestPages[level]) {
+    if (!document.getElementById("diagnostic-test-container")) {
+      location.replace(diagnosticTestPages[level]);
+    } else {
+      displayDiagnosticTest(level);
+    }
     return;
   }
 
@@ -345,7 +449,7 @@ function initializeCourseSelection() {
   };
 
   var selection = pageSelections[filename];
-  if (!selection) {
+  if (!selection && filename !== "offer.html") {
     var savedCourse = localStorage.getItem("selectedCourse");
     var savedLevel = localStorage.getItem("selectedLevel");
     if (savedCourse && savedLevel) {
