@@ -200,6 +200,12 @@ function displayDiagnosticTest(level) {
   var testPage = diagnosticTestPages[level];
   if (!container || !testPage) return false;
 
+  var coursesPanel = document.getElementById("courses-panel");
+  if (coursesPanel) {
+    clearLanguageCourseContent();
+    setCourseSelectionActive(true);
+  }
+
   clearDiagnosticTest();
   var requestId = diagnosticTestRequestId;
   container.hidden = false;
@@ -232,6 +238,15 @@ function displayDiagnosticTest(level) {
       content.className = "notranslate";
       content.append(title.cloneNode(true), card.cloneNode(true));
       container.replaceChildren(content);
+      if (window.updateSiteBreadcrumbs) {
+        var course = level.replace("diagnostic-test-", "");
+        var courseTitle = course.charAt(0).toUpperCase() + course.slice(1);
+        window.updateSiteBreadcrumbs([
+          { label: "Offer", href: "/offer.html" },
+          { label: courseTitle, href: "/" + course + ".html" },
+          { label: "Diagnostic test" }
+        ], content.querySelector("h2"));
+      }
 
       var scopedStyles = document.createElement("style");
       scopedStyles.id = "diagnostic-test-styles";
@@ -262,11 +277,143 @@ function displayDiagnosticTest(level) {
   return true;
 }
 
+var languageCourseRequestId = 0;
+
+function getLanguageCoursePage(course, level) {
+  if (course === "Piano") {
+    var pianoPages = {
+      Beginner: "beginner.html",
+      Basic: "intermediate.html"
+    };
+    return pianoPages[level] || null;
+  }
+
+  if (["Spanish", "Japanese", "English"].indexOf(course) === -1) return null;
+
+  var levelCode = level.slice(0, 2).toLowerCase();
+  if (["a1", "a2", "b1", "b2", "c1", "c2"].indexOf(levelCode) === -1) return null;
+
+  return course.toLowerCase() + "-" + levelCode + ".html";
+}
+
+function clearLanguageCourseContent() {
+  languageCourseRequestId++;
+  if (window.resetSiteBreadcrumbs) window.resetSiteBreadcrumbs();
+  setCourseSelectionActive(false);
+
+  var container = document.getElementById("language-course-content");
+  if (container) {
+    container.hidden = true;
+    container.replaceChildren();
+  }
+
+  var panel = document.getElementById("courses-panel");
+  if (panel) panel.classList.remove("is-expanded");
+  updateTourSelection();
+}
+
+function setCourseSelectionActive(active) {
+  var boxes = document.querySelector(".offer-boxes");
+  var toursPanel = document.getElementById("tours-panel");
+  if (boxes) {
+    boxes.classList.toggle("has-course-selection", active);
+    if (active) boxes.classList.remove("has-tour-selection");
+  }
+  if (toursPanel) toursPanel.hidden = active;
+}
+
+function setTourSelectionActive(active) {
+  var boxes = document.querySelector(".offer-boxes");
+  var coursesPanel = document.getElementById("courses-panel");
+  if (boxes) {
+    boxes.classList.toggle("has-tour-selection", active);
+    if (active) boxes.classList.remove("has-course-selection");
+  }
+  if (coursesPanel) coursesPanel.hidden = active;
+}
+
+function displayLanguageCourse(course, level) {
+  var container = document.getElementById("language-course-content");
+  var panel = document.getElementById("courses-panel");
+  var coursePage = getLanguageCoursePage(course, level);
+  if (!container || !panel || !coursePage) return false;
+
+  clearLanguageCourseContent();
+  clearDiagnosticTest();
+  setCourseSelectionActive(true);
+  var requestId = languageCourseRequestId;
+  container.hidden = false;
+  container.textContent = "Loading course content...";
+
+  fetch(coursePage)
+    .then(function(response) {
+      if (!response.ok) {
+        throw new Error("Unable to load " + coursePage + ": " + response.status);
+      }
+      return response.text();
+    })
+    .then(function(html) {
+      if (requestId !== languageCourseRequestId) return;
+
+      var sourceDocument = new DOMParser().parseFromString(html, "text/html");
+      var sourceArticle = sourceDocument.querySelector("main .img-info");
+      if (!sourceArticle) {
+        throw new Error("The course page is missing its content: " + coursePage);
+      }
+
+      var courseContent = sourceArticle.cloneNode(true);
+      courseContent.querySelectorAll("#results, .course-selection, h1").forEach(function(element) {
+        element.remove();
+      });
+      container.replaceChildren(courseContent);
+      if (window.updateSiteBreadcrumbs) {
+        var levelLabel = course === "Piano" ? level : level.split("(")[0].trim();
+        window.updateSiteBreadcrumbs([
+          { label: "Offer", href: "/offer.html" },
+          { label: course, href: "/" + course.toLowerCase() + ".html" },
+          { label: levelLabel }
+        ], courseContent.querySelector("h2"));
+      }
+    })
+    .catch(function(error) {
+      if (requestId !== languageCourseRequestId) return;
+
+      container.textContent = "The course content could not be loaded. Please try again.";
+      console.error("Error loading course content:", error);
+    });
+
+  return true;
+}
+
+function updateTourSelection() {
+  var place = document.getElementById("tour-place");
+  var tour = document.getElementById("tour-type");
+  var panel = document.getElementById("tours-panel");
+  var summary = document.getElementById("tour-selection-summary");
+  if (!place || !tour || !panel || !summary) return;
+
+  var hasSelection = place.value !== "" && tour.value !== "";
+  panel.classList.toggle("is-expanded", hasSelection);
+  summary.hidden = !hasSelection;
+  summary.textContent = hasSelection ? place.value + " — " + tour.value : "";
+  setTourSelectionActive(hasSelection);
+
+  if (hasSelection && window.updateSiteBreadcrumbs) {
+    window.updateSiteBreadcrumbs([
+      { label: "Offer", href: "/offer.html" },
+      { label: place.value, href: "/maps.html" },
+      { label: tour.value }
+    ], summary);
+  } else if (window.resetSiteBreadcrumbs) {
+    window.resetSiteBreadcrumbs();
+  }
+}
+
 function courseLevel(preferredLevel) {
   var course = document.getElementById("input").value;
   var lang = document.documentElement.lang || 'en';
 
-  if (!preferredLevel && course !== "select course") {
+  if (!preferredLevel && course !== "select course" && course !== "select language") {
     localStorage.setItem("selectedCourse", course);
     localStorage.removeItem("selectedLevel");
   }
@@ -350,6 +497,7 @@ function courseLevel(preferredLevel) {
     displayDiagnosticTest(preferredLevel);
   } else {
     clearDiagnosticTest();
+    clearLanguageCourseContent();
   }
 }
 
@@ -357,7 +505,9 @@ function courseRedirect() {
   var course = document.getElementById("input").value;
   var level = document.getElementById("output").value;
 
-  if (level === "select level" || course === "select course") {
+  if (level === "select level" || course === "select course" || course === "select language") {
+    clearDiagnosticTest();
+    clearLanguageCourseContent();
     return;
   }
 
@@ -372,6 +522,8 @@ function courseRedirect() {
     }
     return;
   }
+
+  if (displayLanguageCourse(course, level)) return;
 
   if (course === "Spanish") {
     if (level === "A1(iniciación)") location.replace("a1-iniciacion.html");

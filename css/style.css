@@ -161,8 +161,85 @@ header nav ul li:hover > ul{
   color: #111;
 }
 
+.offer-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.offer-box {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #d5dbe5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.offer-box.is-expanded {
+  grid-column: 1 / -1;
+}
+
+.offer-boxes.has-course-selection {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.offer-boxes.has-tour-selection {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.offer-boxes.has-tour-selection + .site-breadcrumbs {
+  margin-top: 24px;
+}
+
+.offer-box > h2 {
+  margin: 0 0 16px;
+  padding: 0;
+  font-size: 1.5rem;
+  text-align: left;
+}
+
+.offer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.offer-controls select {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.offer-box.is-expanded > .offer-prompt {
+  display: none;
+}
+
+.offer-boxes.has-course-selection #courses-panel > .offer-prompt {
+  display: none;
+}
+
+.language-course-content,
 .diagnostic-test-container {
   margin-top: 24px;
+}
+
+.tour-selection-summary {
+  margin-top: 24px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .offer-boxes {
+    grid-template-columns: 1fr;
+  }
+
+  .offer-box.is-expanded {
+    grid-column: auto;
+  }
 }
 
 .responsive{
