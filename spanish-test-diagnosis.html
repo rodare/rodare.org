@@ -884,14 +884,29 @@ function showResults() {
   topBar.classList.add("hidden");
   progressContainer.classList.add("hidden");
 
-  let assignedLevel = "A1";
-  if (score >= 27) assignedLevel = "C2";
-  else if (score >= 22) assignedLevel = "C1";
-  else if (score >= 17) assignedLevel = "B2";
-  else if (score >= 12) assignedLevel = "B1";
-  else if (score >= 6) assignedLevel = "A2";
+  const a1QuestionCount = quizData.filter(question => question.level === "A1").length;
+  const a1CorrectAnswers = userAnswersLog.filter(item => item.level === "A1" && item.correct).length;
+  const minimumA1Correct = 4;
+  let assignedLevel = "A0";
+  if (a1CorrectAnswers >= minimumA1Correct) {
+    assignedLevel = "A1";
+    if (score >= 27) assignedLevel = "C2";
+    else if (score >= 22) assignedLevel = "C1";
+    else if (score >= 17) assignedLevel = "B2";
+    else if (score >= 12) assignedLevel = "B1";
+    else if (score >= 6) assignedLevel = "A2";
+  }
 
   const timeFormatted = formatTime(secondsElapsed);
+  const emailSubject = "Resultado del test de nivelación";
+  const emailBody = [
+    `Nivel: ${assignedLevel}`,
+    `Puntuación: ${score} / ${userAnswersLog.length} (de ${quizData.length})`,
+    `Respuestas correctas A1: ${a1CorrectAnswers} / ${a1QuestionCount}`,
+    `Preguntas respondidas: ${userAnswersLog.length}`,
+    `Tiempo: ${timeFormatted}`
+  ].join("\n");
+  const emailHref = `mailto:rodare.org@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
   let resultsHtml = `
     <h2 style="margin-top:0;">¡Test completado!</h2>
@@ -910,6 +925,9 @@ function showResults() {
         <strong>${score} / ${userAnswersLog.length} <small style="font-size:0.75rem; color:#64748b;">(de ${quizData.length})</small></strong>
       </div>
     </div>
+
+    <button id="email-results-btn" class="btn-outline" type="button">Enviar resultados por correo electrónico</button>
+    <p style="font-size:0.85rem; color:#64748b; margin-top:8px;">Se abrirá tu aplicación de correo con el resultado. Debes enviar el mensaje.</p>
 
     ${weakTopics.length > 0 ? `
       <div class="weak-list">
@@ -955,6 +973,9 @@ function showResults() {
   `;
 
   container.innerHTML = resultsHtml;
+  document.getElementById("email-results-btn").addEventListener("click", () => {
+    window.location.href = emailHref;
+  });
 }
 
 renderWelcomeScreen();
@@ -980,6 +1001,7 @@ renderWelcomeScreen();
 
 <script src="js/main.js"></script>
 <script src="js/highlight-search.js"></script>
+<script src="js/breadcrumbs.js"></script>
 
 </body>
 </html>

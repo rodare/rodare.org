@@ -174,15 +174,22 @@
     var offerCards = filename === "offer.html" || filename === "offer copy.html"
       ? document.querySelector(".offer-boxes")
       : null;
+    var diagnosticCard = /^(spanish|english|japanese|polish)-test-diagnosis(?: copy)?\.html$|^test-diagnostico\.html$/.test(filename)
+      ? document.querySelector(".card")
+      : null;
     var insertionPoint = offerCards || title || document.querySelector("main") ||
       document.querySelector(".img-info") ||
       document.querySelector(".card") ||
       document.body.firstElementChild;
-    var defaultParent = insertionPoint && insertionPoint.parentNode;
-    var defaultNextSibling = insertionPoint;
+    var defaultParent = diagnosticCard
+      ? diagnosticCard.parentNode
+      : insertionPoint && insertionPoint.parentNode;
+    var defaultNextSibling = diagnosticCard ? diagnosticCard.nextSibling : insertionPoint;
 
     renderItems(defaultItems);
-    if (insertionPoint && insertionPoint.parentNode) {
+    if (diagnosticCard && diagnosticCard.parentNode) {
+      diagnosticCard.parentNode.insertBefore(navigation, diagnosticCard.nextSibling);
+    } else if (insertionPoint && insertionPoint.parentNode) {
       insertionPoint.parentNode.insertBefore(navigation, insertionPoint);
     } else {
       document.body.insertBefore(navigation, document.body.firstChild);

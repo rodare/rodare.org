@@ -161,6 +161,25 @@ header nav ul li:hover > ul{
   color: #111;
 }
 
+.course-nav-button {
+  display: inline-block;
+  margin: 0 12px 12px 0;
+  padding: 8px 14px;
+  border: 1px solid #315b83;
+  border-radius: 6px;
+  background: #fff;
+  color: #315b83;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.course-nav-button:hover,
+.course-nav-button:focus-visible {
+  background: #315b83;
+  color: #fff;
+}
+
 .offer-boxes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -189,6 +208,7 @@ header nav ul li:hover > ul{
   grid-template-columns: minmax(0, 1fr);
 }
 
+.offer-boxes.has-course-selection ~ .site-breadcrumbs,
 .offer-boxes.has-tour-selection + .site-breadcrumbs {
   margin-top: 24px;
 }
@@ -1172,6 +1192,19 @@ body.dark-mode .dark-mode-toggle:hover {
   background-color: #e2e6ea !important;
   color: #121212 !important;
 } 
+
+body.dark-mode .course-nav-button {
+  background: #2c2c2c;
+  border-color: #90cdf4;
+  color: #90cdf4 !important;
+}
+
+body.dark-mode .course-nav-button:hover,
+body.dark-mode .course-nav-button:focus-visible {
+  background: #2b4c7e !important;
+  color: #ffffff !important;
+}
+
 /* --- POPRAWKA PASKA POSTĘPU W TRYBIE CIEMNYM --- */
 
 /* 1. Zewnętrzny kontener (tło całego paska) – ciemny szary */

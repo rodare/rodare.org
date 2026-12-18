@@ -884,14 +884,29 @@ function showResults() {
   topBar.classList.add("hidden");
   progressContainer.classList.add("hidden");
 
-  let assignedLevel = "A1";
-  if (score >= 27) assignedLevel = "C2";
-  else if (score >= 22) assignedLevel = "C1";
-  else if (score >= 17) assignedLevel = "B2";
-  else if (score >= 12) assignedLevel = "B1";
-  else if (score >= 6) assignedLevel = "A2";
+  const a1QuestionCount = quizData.filter(question => question.level === "A1").length;
+  const a1CorrectAnswers = userAnswersLog.filter(item => item.level === "A1" && item.correct).length;
+  const minimumA1Correct = 4;
+  let assignedLevel = "A0";
+  if (a1CorrectAnswers >= minimumA1Correct) {
+    assignedLevel = "A1";
+    if (score >= 27) assignedLevel = "C2";
+    else if (score >= 22) assignedLevel = "C1";
+    else if (score >= 17) assignedLevel = "B2";
+    else if (score >= 12) assignedLevel = "B1";
+    else if (score >= 6) assignedLevel = "A2";
+  }
 
   const timeFormatted = formatTime(secondsElapsed);
+  const emailSubject = "Diagnostic test results";
+  const emailBody = [
+    `Level: ${assignedLevel}`,
+    `Score: ${score} / ${userAnswersLog.length} (of ${quizData.length})`,
+    `Correct A1 answers: ${a1CorrectAnswers} / ${a1QuestionCount}`,
+    `Questions answered: ${userAnswersLog.length}`,
+    `Time: ${timeFormatted}`
+  ].join("\n");
+  const emailHref = `mailto:rodare.org@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
   let resultsHtml = `
     <h2 style="margin-top:0;">Test Completed!</h2>
@@ -910,6 +925,9 @@ function showResults() {
         <strong>${score} / ${userAnswersLog.length} <small style="font-size:0.75rem; color:#64748b;">(of ${quizData.length})</small></strong>
       </div>
     </div>
+
+    <button id="email-results-btn" class="btn-outline" type="button">Email my results</button>
+    <p style="font-size:0.85rem; color:#64748b; margin-top:8px;">Your email app will open with the result. You must send the message.</p>
 
     ${weakTopics.length > 0 ? `
       <div class="weak-list">
@@ -955,6 +973,9 @@ function showResults() {
   `;
 
   container.innerHTML = resultsHtml;
+  document.getElementById("email-results-btn").addEventListener("click", () => {
+    window.location.href = emailHref;
+  });
 }
 
 renderWelcomeScreen();
@@ -977,6 +998,7 @@ renderWelcomeScreen();
 </div>
 <script src="js/main.js"></script>
 <script src="js/highlight-search.js"></script>
+<script src="js/breadcrumbs.js"></script>
 
 </body>
 </html>

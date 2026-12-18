@@ -245,7 +245,7 @@ function displayDiagnosticTest(level) {
           { label: "Offer", href: "/offer.html" },
           { label: courseTitle, href: "/" + course + ".html" },
           { label: "Diagnostic test" }
-        ], content.querySelector("h2"));
+        ], container);
       }
 
       var scopedStyles = document.createElement("style");
@@ -601,6 +601,18 @@ function initializeCourseSelection() {
   };
 
   var selection = pageSelections[filename];
+  if (!selection && filename === "offer.html") {
+    var requestedDiagnosticLevel = new URLSearchParams(window.location.search).get("level");
+    var diagnosticCourses = {
+      "diagnostic-test-spanish": "Spanish",
+      "diagnostic-test-japanese": "Japanese",
+      "diagnostic-test-english": "English"
+    };
+    if (diagnosticCourses[requestedDiagnosticLevel]) {
+      selection = [diagnosticCourses[requestedDiagnosticLevel], requestedDiagnosticLevel];
+    }
+  }
+
   if (!selection && filename !== "offer.html") {
     var savedCourse = localStorage.getItem("selectedCourse");
     var savedLevel = localStorage.getItem("selectedLevel");
