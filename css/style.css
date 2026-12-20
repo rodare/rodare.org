@@ -492,6 +492,28 @@ select{
 
 }
 
+.course-order-button{
+  background-color:red;
+  color:white;
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  margin:0;
+  padding:7px 2px;
+  text-align:center;
+  position:static;
+}
+
+.course-order-table ul{
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.course-order-table li{
+  list-style: disc;
+  text-transform: none;
+}
+
 table{
   width:100% !important;
 }
@@ -1024,206 +1046,415 @@ body.dark-mode .dark-mode-toggle {
   box-shadow: 0 4px 12px rgba(255,255,255,0.2);
 }
 
-/* --- TRYB CIEMNY (DARK MODE) - GLOBALNE POPRAWKI --- */
 body.dark-mode {
-  background-color: #121212 !important;
-  color: #e0e0e0 !important;
+  --dark-background: #111a24;
+  --dark-surface: #1b2937;
+  --dark-surface-raised: #26384a;
+  --dark-surface-inset: #141f2b;
+  --dark-text: #f2f5f8;
+  --dark-muted: #c1ccd8;
+  --dark-border: #415366;
+  --dark-link: #a7d2ff;
+  --dark-accent: #ff9a62;
+  --dark-accent-hover: #ffb387;
+  color-scheme: dark;
+  background-color: var(--dark-background);
+  color: var(--dark-text);
 }
 
-/* Zmiana tła wszystkich głównych kontenerów i pudełek (również wewnątrz testu diagnostycznego) */
-body.dark-mode header,
+body.dark-mode header {
+  background: #354a62;
+  border-bottom: 1px solid #52677e;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode header nav ul li a {
+  color: var(--dark-text);
+}
+
+body.dark-mode header nav ul li a:hover,
+body.dark-mode header nav ul li a:focus-visible {
+  background: #fa6114;
+  color: #17212b !important;
+}
+
+body.dark-mode header nav ul li ul {
+  background: #26384a;
+  border-color: var(--dark-border);
+}
+
 body.dark-mode main,
-body.dark-mode section,
-body.dark-mode article,
-body.dark-mode form,
 body.dark-mode .wrapper,
+body.dark-mode article,
 body.dark-mode .img-info,
-body.dark-mode .notranslate,
-body.dark-mode [class*="test"],
-body.dark-mode [class*="quiz"],
-body.dark-mode [class*="box"],
-body.dark-mode [class*="container"],
-body.dark-mode [class*="card"] {
-  background-color: #1e1e1e !important;
-  color: #f1f1f1 !important;
-  border-color: #333333 !important;
+body.dark-mode .notranslate {
+  background-color: transparent;
+  color: var(--dark-text);
 }
 
-/* Zapewnienie pełnego kontrastu dla wszystkich tekstów, pytań i opcji odpowiedzi */
 body.dark-mode h1,
 body.dark-mode h2,
 body.dark-mode h3,
 body.dark-mode h4,
+body.dark-mode .img-info h2 {
+  color: var(--dark-text) !important;
+}
+
 body.dark-mode p,
-body.dark-mode span,
 body.dark-mode li,
-body.dark-mode a,
 body.dark-mode label,
-body.dark-mode div {
-  color: #f1f1f1 !important;
+body.dark-mode td,
+body.dark-mode th,
+body.dark-mode legend,
+body.dark-mode summary,
+body.dark-mode .img-info p {
+  color: var(--dark-text) !important;
 }
 
-/* Wyjątek dla samego przycisku powrotu, żeby zachował ciemny tekst na jasnym tle */
-body.dark-mode .dark-mode-toggle {
-  color: #121212 !important;
+body.dark-mode a {
+  color: var(--dark-link) !important;
 }
 
-/* Pola wyboru (select) i formularze w trybie ciemnym */
-body.dark-mode select,
-body.dark-mode input[type="text"],
-body.dark-mode input[type="search"],
-body.dark-mode textarea {
-  background-color: #2c2c2c !important;
-  color: #ffffff !important;
-  border: 1px solid #555555 !important;
+body.dark-mode a:hover,
+body.dark-mode a:focus-visible {
+  color: var(--dark-accent-hover) !important;
 }
 
-body.dark-mode select option {
-  background-color: #2c2c2c;
-  color: #ffffff;
-}
-
-/* Wyróżnienie opcji testu diagnostycznego w menu */
-#output option[value*="diagnostic-test"] {
-  font-weight: bold;
-  background-color: #e3f2fd;
-  color: #0d47a1;
-}
-
-body.dark-mode #output option[value*="diagnostic-test"] {
-  font-weight: bold;
-  background-color: #1a365d;
-  color: #90cdf4;
-}
-
-/* --- WYMUSZENIE KONTRASTU DLA WSZYSTKICH TEKSTÓW I WYNIKÓW W TRYBIE CIEMNYM --- */
-
-body.dark-mode,
-body.dark-mode div,
-body.dark-mode span,
-body.dark-mode p,
-body.dark-mode label,
-body.dark-mode strong,
-body.dark-mode b,
-body.dark-mode em,
-body.dark-mode small {
-  color: #f1f1f1 !important;
-}
-
-/* Specjalne uwzględnienie elementów poziomu (np. "Nivel objetivo") oraz liczników czasu / wyników */
-body.dark-mode [class*="nivel"],
-body.dark-mode [class*="level"],
-body.dark-mode [class*="time"],
-body.dark-mode [class*="timer"],
-body.dark-mode [class*="score"],
-body.dark-mode [class*="result"],
-body.dark-mode [id*="timer"],
-body.dark-mode [id*="score"],
-body.dark-mode [id*="nivel"] {
-  color: #90cdf4 !important; /* Ładny, wyraźny błękit zapewniający świetny kontrast na ciemnym tle */
-}
-
-/* Upewnienie się, że tła pod kontenerami testu są ciemne */
+body.dark-mode .offer-box,
+body.dark-mode .card,
+body.dark-mode .order-card,
 body.dark-mode .test-container,
 body.dark-mode .quiz-box,
 body.dark-mode .quiz-container,
-body.dark-mode .img-info,
-body.dark-mode main,
-body.dark-mode section,
-body.dark-mode article,
-body.dark-mode div {
-  background-color: transparent; /* Dziedziczą ciemne tło z głównego kontenera */
-}
-
-/* Wyjątek dla głównego tła kart / kontenerów testu */
-body.dark-mode .wrapper,
-body.dark-mode .img-info,
 body.dark-mode [class*="card"],
-body.dark-mode [class*="box"] {
-  background-color: #1e1e1e !important;
-  border-color: #333333 !important;
+body.dark-mode .site-search-results,
+body.dark-mode .doc-viewer-text {
+  background-color: var(--dark-surface) !important;
+  border-color: var(--dark-border) !important;
+  color: var(--dark-text) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
 }
 
-/* --- WYMUSZENIE WIDOCZNOŚCI DLA ETYKIET POZIOMU I CZASU --- */
-body.dark-mode *:not(input):not(textarea):not(select):not(option) {
-  /* Jeśli element zawiera tekst o poziomie, upewniamy się że ma jasny kolor */
+body.dark-mode .site-search-result {
+  border-color: var(--dark-border);
 }
 
-/* Agresywne nadpisanie dla każdego elementu tekstowego zawierającego słowo Nivel / Level / Czas / Time */
-body.dark-mode p, 
-body.dark-mode span, 
-body.dark-mode div, 
-body.dark-mode strong {
-  color: inherit; /* Dziedziczy jasny kolor z body.dark-mode */
+body.dark-mode .site-search-result p,
+body.dark-mode .site-search-kind,
+body.dark-mode .doc-viewer-note {
+  color: var(--dark-muted) !important;
 }
 
-/* Wymuszenie błękitnego lub białego koloru dla napisów informacyjnych o poziomie */
-body.dark-mode span[id*="nivel"], 
-body.dark-mode span[class*="nivel"],
-body.dark-mode p[id*="nivel"], 
-body.dark-mode p[class*="nivel"],
-body.dark-mode div[id*="nivel"], 
-body.dark-mode div[class*="nivel"],
-body.dark-mode span[id*="level"], 
-body.dark-mode span[class*="level"],
-body.dark-mode p[id*="level"], 
-body.dark-mode p[class*="level"] {
-  color: #90cdf4 !important;
-  background-color: transparent !important;
+body.dark-mode .site-search-result a,
+body.dark-mode .site-search-all-results,
+body.dark-mode .doc-viewer-back,
+body.dark-mode .legal-page a {
+  color: var(--dark-link) !important;
 }
-
-/* --- KONTRAST HOVER DLA ODPOWIEDZI WEWNĄTRZ TESTU W TRYBIE CIEMNYM --- */
-body.dark-mode button:hover,
-body.dark-mode label:hover,
-body.dark-mode input[type="radio"]:hover + label,
-body.dark-mode input[type="checkbox"]:hover + label,
-body.dark-mode [class*="option"]:hover,
-body.dark-mode [class*="answer"]:hover,
-body.dark-mode [class*="choice"]:hover,
-body.dark-mode [class*="btn"]:hover,
-body.dark-mode li:hover {
-  background-color: #2b4c7e !important; /* Ciemny granat po najechaniu myszką */
-  color: #ffffff !important;            /* Wyraźny biały tekst */
-  border-color: #90cdf4 !important;
-}
-
-/* Wyjątek: zachowaj styl przycisku przełączania trybu ciemnego przy najechaniu */
-body.dark-mode .dark-mode-toggle:hover {
-  background-color: #e2e6ea !important;
-  color: #121212 !important;
-} 
 
 body.dark-mode .course-nav-button {
-  background: #2c2c2c;
-  border-color: #90cdf4;
-  color: #90cdf4 !important;
+  background: var(--dark-surface-raised);
+  border-color: var(--dark-border);
+  color: var(--dark-link) !important;
 }
 
 body.dark-mode .course-nav-button:hover,
 body.dark-mode .course-nav-button:focus-visible {
-  background: #2b4c7e !important;
+  background: #354a62;
+  border-color: var(--dark-accent);
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode table {
+  border-collapse: collapse;
+}
+
+body.dark-mode th,
+body.dark-mode .course-order-table th {
+  background-color: var(--dark-surface-raised);
+  border-color: var(--dark-border);
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode td,
+body.dark-mode .course-order-table td {
+  background-color: var(--dark-surface);
+  border-color: var(--dark-border);
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode .course-order-table li {
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode button:not(.dark-mode-toggle),
+body.dark-mode input[type="button"],
+body.dark-mode input[type="submit"] {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface-raised);
+  color: var(--dark-text);
+}
+
+body.dark-mode .course-order-button,
+body.dark-mode .order-submit {
+  border-color: #d87542;
+  background-color: var(--dark-accent);
+  color: #17212b;
+}
+
+body.dark-mode .course-order-button:hover,
+body.dark-mode .order-submit:hover,
+body.dark-mode .course-order-button:focus-visible,
+body.dark-mode .order-submit:focus-visible {
+  background-color: var(--dark-accent-hover);
+  color: #17212b;
+}
+
+body.dark-mode .dark-mode-toggle {
+  border-color: #71859a;
+  background-color: var(--dark-surface-raised);
+  color: var(--dark-text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode .dark-mode-toggle:hover,
+body.dark-mode .dark-mode-toggle:focus-visible {
+  border-color: var(--dark-accent);
+  background-color: #354a62;
+  color: var(--dark-text);
+}
+
+body.dark-mode select,
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode [contenteditable="true"],
+body.dark-mode .search-page > input,
+body.dark-mode .order-form select,
+body.dark-mode .order-form input[type="text"],
+body.dark-mode .order-form input[type="email"] {
+  border-color: var(--dark-border) !important;
+  background-color: var(--dark-surface-inset) !important;
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode select option {
+  background-color: var(--dark-surface);
+  color: var(--dark-text);
+}
+
+body.dark-mode #output option[value*="diagnostic-test"] {
+  background-color: #314760;
+  color: #c5e0ff;
+  font-weight: bold;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #a8b6c4;
+  opacity: 1;
+}
+
+body.dark-mode button:focus-visible,
+body.dark-mode a:focus-visible,
+body.dark-mode input:focus-visible,
+body.dark-mode select:focus-visible,
+body.dark-mode textarea:focus-visible,
+body.dark-mode summary:focus-visible {
+  outline: 2px solid var(--dark-accent);
+  outline-offset: 2px;
+}
+
+body.dark-mode .dark-mode-toggle:focus-visible {
+  outline-offset: 4px;
+}
+
+body.dark-mode .google-doc-frame {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface-inset);
+}
+
+body.dark-mode .doc-viewer-highlight {
+  background-color: #f4d36a;
+  color: #211b0d;
+}
+
+body.dark-mode .order-message {
+  border-color: #47745b;
+  background-color: #1d382b;
+  color: #d4f1dd;
+}
+
+body.dark-mode .order-form input[type="email"] {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface-inset);
+  color: var(--dark-text);
+}
+
+body.dark-mode .top-bar {
+  color: var(--dark-muted) !important;
+}
+
+body.dark-mode .timer-badge,
+body.dark-mode .summary-box {
+  border-color: var(--dark-border) !important;
+  background-color: var(--dark-surface-raised) !important;
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode .summary-box span {
+  color: var(--dark-muted) !important;
+}
+
+body.dark-mode .summary-box small {
+  color: var(--dark-muted) !important;
+}
+
+body.dark-mode .summary-box strong {
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode .level-badge {
+  background-color: #314760 !important;
+  color: #c5e0ff !important;
+}
+
+body.dark-mode .option-label {
+  border-color: var(--dark-border) !important;
+  background-color: var(--dark-surface-raised) !important;
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode .option-label:hover {
+  border-color: #6d8eae !important;
+  background-color: #30455b !important;
+}
+
+body.dark-mode .btn {
+  background-color: #356da8 !important;
   color: #ffffff !important;
 }
 
-/* --- POPRAWKA PASKA POSTĘPU W TRYBIE CIEMNYM --- */
-
-/* 1. Zewnętrzny kontener (tło całego paska) – ciemny szary */
-body.dark-mode .progress,
-body.dark-mode [class*="progress"],
-body.dark-mode [class*="bar"],
-body.dark-mode progress {
-  background-color: #2c2c2c !important;
-  border-color: #444444 !important;
+body.dark-mode .btn:hover,
+body.dark-mode .btn:focus-visible {
+  background-color: #477fb9 !important;
 }
 
-/* 2. Wewnętrzne wypełnienie paska (element, którego szerokość zmienia się dynamicznie przez JavaScript) – niebieskie */
-body.dark-mode .progress [style*="width"],
-body.dark-mode [class*="progress"] [style*="width"],
-body.dark-mode [class*="bar"] [style*="width"],
+body.dark-mode .btn-outline {
+  border-color: #82b8eb !important;
+  background-color: var(--dark-surface-raised) !important;
+  color: #b6d9ff !important;
+}
+
+body.dark-mode .btn-outline:hover,
+body.dark-mode .btn-outline:focus-visible {
+  background-color: #30455b !important;
+}
+
+body.dark-mode .btn-finish-early {
+  border-color: #a65862 !important;
+  background-color: transparent !important;
+  color: #ffb8bf !important;
+}
+
+body.dark-mode .training-banner {
+  border-color: #d4a84e !important;
+  background-color: #3a3222 !important;
+  color: #f4e3b8 !important;
+}
+
+body.dark-mode .weak-list {
+  border-color: #754854 !important;
+  background-color: #38252d !important;
+  color: #f6d5dc !important;
+}
+
+body.dark-mode .progress-bar,
+body.dark-mode .progress {
+  background-color: var(--dark-surface-inset) !important;
+}
+
+body.dark-mode .progress-fill,
 body.dark-mode progress::-webkit-progress-value {
-  background-color: #90cdf4 !important;
+  background-color: #73aee8 !important;
 }
 
 body.dark-mode progress::-moz-progress-bar {
-  background-color: #90cdf4 !important;
+  background-color: #73aee8 !important;
+}
+
+body.dark-mode .result-correct {
+  border-color: #397152 !important;
+  background-color: #1c382c !important;
+  color: #c9f0d7 !important;
+}
+
+body.dark-mode .result-incorrect {
+  border-color: #784b54 !important;
+  background-color: #3b272e !important;
+  color: #ffd5dc !important;
+}
+
+body.dark-mode .result-correct p,
+body.dark-mode .result-correct strong {
+  color: #c9f0d7 !important;
+}
+
+body.dark-mode .result-incorrect p,
+body.dark-mode .result-incorrect strong {
+  color: #ffd5dc !important;
+}
+
+body.dark-mode #diagnostic-test-content h1,
+body.dark-mode #diagnostic-test-content h2,
+body.dark-mode #diagnostic-test-content h3,
+body.dark-mode #diagnostic-test-content h4,
+body.dark-mode #diagnostic-test-content p,
+body.dark-mode #diagnostic-test-content label,
+body.dark-mode #diagnostic-test-content span,
+body.dark-mode #diagnostic-test-content strong,
+body.dark-mode .card h2 {
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode #diagnostic-test-content {
+  --bg-card: var(--dark-surface);
+  --border: var(--dark-border);
+  --text: var(--dark-text);
+  background-color: var(--dark-background) !important;
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode #diagnostic-test-content #quiz-container > p[style*="background"] {
+  border-color: #397152 !important;
+  background-color: #1c382c !important;
+  color: #c9f0d7 !important;
+}
+
+body.dark-mode iframe {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface-inset);
+}
+
+body.dark-mode iframe[src*="docs.google.com"],
+body.dark-mode iframe[src*="calendar.google.com"] {
+  background-color: #fff;
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+body.dark-mode .rightcolumn .card a .fakeimg {
+  border: 1px solid var(--dark-border);
+  background-color: var(--dark-surface-raised) !important;
+  color: #e5f1ff !important;
+}
+
+body.dark-mode .rightcolumn .card a:hover .fakeimg,
+body.dark-mode .rightcolumn .card a:focus-visible .fakeimg {
+  border-color: #71859a;
+  background-color: #354a62 !important;
+  color: var(--dark-text) !important;
+}
+
+body.dark-mode .utterances {
+  background-color: transparent;
+  color: var(--dark-text);
 }

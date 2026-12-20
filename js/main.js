@@ -134,6 +134,40 @@ $(document).ready(function(){
    });
 });
 
+function getUtterancesTheme() {
+  return document.body.classList.contains("dark-mode") ? "github-dark" : "github-light";
+}
+
+function syncUtterancesTheme() {
+  var theme = getUtterancesTheme();
+  document.querySelectorAll('script[src*="utteranc.es/client.js"]').forEach(function(script) {
+    script.setAttribute("theme", theme);
+  });
+  document.querySelectorAll("iframe.utterances-frame").forEach(function(frame) {
+    var frameUrl = new URL(frame.src);
+    if (frameUrl.origin !== "https://utteranc.es" || frameUrl.searchParams.get("theme") === theme) return;
+    frameUrl.searchParams.set("theme", theme);
+    frame.src = frameUrl.href;
+  });
+}
+
+function initializeUtterancesThemeSync() {
+  if (!document.querySelector('script[src*="utteranc.es/client.js"], iframe.utterances-frame')) return;
+
+  var observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+      mutation.addedNodes.forEach(function(node) {
+        if (node.nodeType !== 1) return;
+        if (node.matches("iframe.utterances-frame") || node.querySelector("iframe.utterances-frame")) {
+          syncUtterancesTheme();
+        }
+      });
+    });
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  syncUtterancesTheme();
+}
+
 // Función para cambiar y recordar el Dark Mode
 function toggleDarkMode() {
   document.body.classList.toggle("dark-mode");
@@ -146,6 +180,7 @@ function toggleDarkMode() {
     btn.innerHTML = "🌙 Dark Mode";
     localStorage.setItem("theme", "light");
   }
+  syncUtterancesTheme();
 }
 
 // Activar el modo oscuro automáticamente si el usuario ya lo tenía guardado
@@ -155,6 +190,7 @@ window.addEventListener("DOMContentLoaded", function() {
     var btn = document.querySelector(".dark-mode-toggle");
     if (btn) btn.innerHTML = "☀️ Light Mode";
   }
+  initializeUtterancesThemeSync();
 });
 
 var diagnosticTestPages = {
@@ -296,6 +332,94 @@ function getLanguageCoursePage(course, level) {
   return course.toLowerCase() + "-" + levelCode + ".html";
 }
 
+function getCourseOfferPage(course, level) {
+  var levelCode = level.slice(0, 2).toLowerCase();
+  var offerPages = {
+    Spanish: {
+      a1: "a1-iniciacion.html",
+      a2: "a2-basico.html",
+      b1: "b1-intermedio.html",
+      b2: "b2-intermedioalto.html",
+      c1: "c1-avanzado.html",
+      c2: "c2-muyavanzado.html"
+    },
+    Japanese: {
+      a1: "a1-nyuumon.html",
+      a2: "a2-n5.html",
+      b1: "b1-n4.html"
+    }
+  };
+  return offerPages[course] ? offerPages[course][levelCode] || null : null;
+}
+
+var courseBookingCalendarUrl = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0X-OClzhghuFtnUBo5BUVGjqcXLqfepU37dpRHVpPQsou2i0pjJe0G1sICSCCQ7U7twmr9g4Lo?gv=true";
+var japaneseA1CalendarUrl = "https://calendar.google.com/calendar/embed?src=e6c8af1a915f5c549e6f0a05d01abdb67f8f78ec7f7f3c39ec5c1063e5a8ec57%40group.calendar.google.com&ctz=Europe%2FWarsaw";
+
+function createCourseBookingTable(headers, cellValues, priceLines, calendarUrl, calendarTitle, calendarHeight, calendarId) {
+  var table = document.createElement("table");
+  table.className = "course-order-table";
+  var headerRow = table.createTHead().insertRow();
+  headers.forEach(function(label) {
+    var header = document.createElement("th");
+    header.textContent = label;
+    headerRow.appendChild(header);
+  });
+
+  var row = table.createTBody().insertRow();
+  cellValues.forEach(function(value) {
+    var cell = row.insertCell();
+    cell.textContent = value;
+  });
+
+  var priceCell = row.insertCell();
+  var priceList = document.createElement("ul");
+  priceLines.forEach(function(line) {
+    var item = document.createElement("li");
+    item.textContent = line;
+    priceList.appendChild(item);
+  });
+  priceCell.appendChild(priceList);
+
+  var reservationCell = row.insertCell();
+  var orderButton = document.createElement("button");
+  orderButton.type = "button";
+  orderButton.className = "course-order-button";
+  orderButton.textContent = "ORDER";
+  orderButton.setAttribute("aria-controls", calendarId);
+  orderButton.setAttribute("aria-expanded", "false");
+  reservationCell.appendChild(orderButton);
+
+  var calendarContainer = document.createElement("div");
+  calendarContainer.id = calendarId;
+  calendarContainer.hidden = true;
+  calendarContainer.setAttribute("aria-label", calendarTitle);
+
+  orderButton.addEventListener("click", function() {
+    var isVisible = !calendarContainer.hidden;
+    calendarContainer.hidden = isVisible;
+    orderButton.setAttribute("aria-expanded", String(!isVisible));
+
+    if (!isVisible && !calendarContainer.querySelector("iframe")) {
+      var calendarFrame = document.createElement("iframe");
+      calendarFrame.src = calendarUrl;
+      calendarFrame.title = calendarTitle;
+      calendarFrame.height = String(calendarHeight);
+      calendarFrame.scrolling = "no";
+      calendarFrame.style.position = "static";
+      calendarFrame.style.width = "100%";
+      calendarFrame.style.height = calendarHeight + "px";
+      calendarFrame.style.border = "0";
+      calendarContainer.appendChild(calendarFrame);
+    }
+
+    if (!isVisible) {
+      calendarContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+
+  return { table: table, calendarContainer: calendarContainer };
+}
+
 function clearLanguageCourseContent() {
   languageCourseRequestId++;
   if (window.resetSiteBreadcrumbs) window.resetSiteBreadcrumbs();
@@ -345,26 +469,110 @@ function displayLanguageCourse(course, level) {
   container.hidden = false;
   container.textContent = "Loading course content...";
 
-  fetch(coursePage)
-    .then(function(response) {
-      if (!response.ok) {
-        throw new Error("Unable to load " + coursePage + ": " + response.status);
-      }
-      return response.text();
-    })
-    .then(function(html) {
+  var offerPage = getCourseOfferPage(course, level);
+  var courseRequest = fetch(coursePage).then(function(response) {
+    if (!response.ok) {
+      throw new Error("Unable to load " + coursePage + ": " + response.status);
+    }
+    return response.text();
+  });
+  var offerRequest = offerPage ? fetch(offerPage).then(function(response) {
+    if (!response.ok) {
+      throw new Error("Unable to load " + offerPage + ": " + response.status);
+    }
+    return response.text();
+  }) : Promise.resolve(null);
+
+  Promise.all([courseRequest, offerRequest])
+    .then(function(pages) {
       if (requestId !== languageCourseRequestId) return;
 
-      var sourceDocument = new DOMParser().parseFromString(html, "text/html");
-      var sourceArticle = sourceDocument.querySelector("main .img-info");
-      if (!sourceArticle) {
+      var courseDocument = new DOMParser().parseFromString(pages[0], "text/html");
+      var practiceArticle = courseDocument.querySelector("main .img-info");
+      if (!practiceArticle) {
         throw new Error("The course page is missing its content: " + coursePage);
       }
 
-      var courseContent = sourceArticle.cloneNode(true);
+      var offerArticle = null;
+      if (pages[1]) {
+        var offerDocument = new DOMParser().parseFromString(pages[1], "text/html");
+        offerArticle = offerDocument.querySelector("main .img-info");
+        if (!offerArticle) {
+          throw new Error("The course offer page is missing its content: " + offerPage);
+        }
+      }
+
+      var courseContent = (offerArticle || practiceArticle).cloneNode(true);
       courseContent.querySelectorAll("#results, .course-selection, h1").forEach(function(element) {
         element.remove();
       });
+      var bookingTable = null;
+      if (offerArticle) {
+        var sourceOrderButton = courseContent.querySelector("#order");
+        bookingTable = sourceOrderButton && sourceOrderButton.closest("table");
+        if (!bookingTable) {
+          throw new Error("The course offer page is missing its booking table: " + offerPage);
+        }
+
+        var individualBooking = createCourseBookingTable(
+          ["Course type", "Date", "60-min price", "Reservation"],
+          ["Online individual", "Upon agreement"],
+          ["Price: 110zł/hr"],
+          courseBookingCalendarUrl,
+          "Dostępność Rodrigo",
+          760,
+          "course-booking-calendar-individual"
+        );
+        bookingTable.replaceWith(individualBooking.table);
+        individualBooking.table.after(individualBooking.calendarContainer);
+
+        if (course === "Japanese" && level.slice(0, 2).toLowerCase() === "a1") {
+          var japaneseGroupBooking = createCourseBookingTable(
+            ["Class days", "Start and End date", "Course type", "Course price", "Reservation"],
+            ["Mondays & Thursdays", "11.01.2027 - 19.04.2027", "Group course"],
+            ["Price: 1450zł (50zł/hr)", "Class max size: 6 people"],
+            japaneseA1CalendarUrl,
+            "Japanese A1 group course availability",
+            600,
+            "course-booking-calendar-japanese-a1"
+          );
+          individualBooking.calendarContainer.after(japaneseGroupBooking.table);
+          japaneseGroupBooking.table.after(japaneseGroupBooking.calendarContainer);
+        }
+
+        courseContent.querySelectorAll('[id^="form-"]').forEach(function(form) {
+          var formWrapper = form.closest(".responsive");
+          if (formWrapper && !formWrapper.querySelector("table")) {
+            formWrapper.remove();
+          } else {
+            form.remove();
+          }
+        });
+      }
+
+      if (offerArticle) {
+        courseContent.querySelectorAll(".responsive").forEach(function(wrapper) {
+          wrapper.style.paddingBottom = "0";
+        });
+
+        var practiceContent = practiceArticle.cloneNode(true);
+        practiceContent.querySelectorAll("#results, .course-selection, h1").forEach(function(element) {
+          element.remove();
+        });
+
+        var practiceTitle = practiceContent.querySelector("h2");
+        if (practiceTitle) {
+          var practiceDescription = practiceTitle.nextElementSibling;
+          practiceTitle.remove();
+          if (practiceDescription && practiceDescription.tagName === "P") {
+            practiceDescription.remove();
+          }
+        }
+
+        while (practiceContent.firstChild) {
+          courseContent.appendChild(practiceContent.firstChild);
+        }
+      }
       container.replaceChildren(courseContent);
       if (window.updateSiteBreadcrumbs) {
         var levelLabel = course === "Piano" ? level : level.split("(")[0].trim();
@@ -407,6 +615,31 @@ function updateTourSelection() {
   } else if (window.resetSiteBreadcrumbs) {
     window.resetSiteBreadcrumbs();
   }
+}
+
+function initializeTourSelection() {
+  var place = document.getElementById("tour-place");
+  var tour = document.getElementById("tour-type");
+  if (!place || !tour) return;
+
+  var placeValues = {
+    ojcow: "Ojców",
+    zakrzowek: "Zakrzówek"
+  };
+  var tourValues = {
+    "hiking-level-1": "Hiking level 1",
+    "hiking-level-2": "Hiking level 2",
+    "biking-level-1": "Biking level 1",
+    "biking-level-2": "Biking level 2"
+  };
+  var params = new URLSearchParams(window.location.search);
+  var selectedPlace = placeValues[params.get("place")];
+  var selectedTour = tourValues[params.get("tour")];
+  if (!selectedPlace || !selectedTour) return;
+
+  place.value = selectedPlace;
+  tour.value = selectedTour;
+  updateTourSelection();
 }
 
 function courseLevel(preferredLevel) {
@@ -602,14 +835,30 @@ function initializeCourseSelection() {
 
   var selection = pageSelections[filename];
   if (!selection && filename === "offer.html") {
-    var requestedDiagnosticLevel = new URLSearchParams(window.location.search).get("level");
+    var offerParams = new URLSearchParams(window.location.search);
+    var requestedLevel = offerParams.get("level");
     var diagnosticCourses = {
       "diagnostic-test-spanish": "Spanish",
       "diagnostic-test-japanese": "Japanese",
       "diagnostic-test-english": "English"
     };
-    if (diagnosticCourses[requestedDiagnosticLevel]) {
-      selection = [diagnosticCourses[requestedDiagnosticLevel], requestedDiagnosticLevel];
+    if (diagnosticCourses[requestedLevel]) {
+      selection = [diagnosticCourses[requestedLevel], requestedLevel];
+    } else {
+      var requestedCourse = offerParams.get("course");
+      if (requestedCourse && requestedLevel) {
+        input.value = requestedCourse;
+        courseLevel();
+        var matchingLevel = Array.from(output.options).find(function(option) {
+          return option.value.toLowerCase() === requestedLevel.toLowerCase() ||
+            option.value.slice(0, 2).toLowerCase() === requestedLevel.toLowerCase();
+        });
+        if (matchingLevel) {
+          output.value = matchingLevel.value;
+          courseRedirect();
+        }
+        return;
+      }
     }
   }
 
@@ -628,6 +877,7 @@ function initializeCourseSelection() {
 }
 
 window.addEventListener("DOMContentLoaded", initializeCourseSelection);
+window.addEventListener("DOMContentLoaded", initializeTourSelection);
 
 // document.addEventListener("DOMContentLoaded", () => {
 //   const params = new URLSearchParams(window.location.search);
