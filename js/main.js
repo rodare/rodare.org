@@ -404,7 +404,9 @@ function createCourseBookingTable(headers, cellValues, priceLines, calendarUrl, 
       calendarFrame.src = calendarUrl;
       calendarFrame.title = calendarTitle;
       calendarFrame.height = String(calendarHeight);
-      calendarFrame.scrolling = "no";
+      if (calendarUrl.indexOf("/calendar/appointments/") !== -1) {
+        calendarFrame.className = "course-appointment-calendar-frame";
+      }
       calendarFrame.style.position = "static";
       calendarFrame.style.width = "100%";
       calendarFrame.style.height = calendarHeight + "px";

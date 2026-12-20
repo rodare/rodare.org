@@ -514,6 +514,17 @@ select{
   text-transform: none;
 }
 
+.course-appointment-calendar-frame{
+  display:block;
+  max-width:100%;
+}
+
+@media (max-width: 700px) {
+  .course-appointment-calendar-frame{
+    height:1400px !important;
+  }
+}
+
 table{
   width:100% !important;
 }
