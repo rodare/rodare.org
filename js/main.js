@@ -532,7 +532,7 @@ function displayLanguageCourse(course, level) {
           var japaneseGroupBooking = createCourseBookingTable(
             ["Class days", "Start and End date", "Course type", "Course price", "Reservation"],
             ["Mondays & Thursdays", "11.01.2027 - 19.04.2027", "Group course"],
-            ["Price: 1450zł (50zł/hr)", "Class max size: 6 people"],
+            ["Price: 1740zł (60zł/hr)", " Class size: 6 people"],
             japaneseA1CalendarUrl,
             "Japanese A1 group course availability",
             600,
