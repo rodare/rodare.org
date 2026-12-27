@@ -353,7 +353,7 @@ function getCourseOfferPage(course, level) {
 }
 
 var courseBookingCalendarUrl = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0X-OClzhghuFtnUBo5BUVGjqcXLqfepU37dpRHVpPQsou2i0pjJe0G1sICSCCQ7U7twmr9g4Lo?gv=true";
-var japaneseA1CalendarUrl = "https://calendar.google.com/calendar/embed?src=e6c8af1a915f5c549e6f0a05d01abdb67f8f78ec7f7f3c39ec5c1063e5a8ec57%40group.calendar.google.com&ctz=Europe%2FWarsaw";
+var japaneseA1CalendarUrl = "https://calendar.google.com/calendar/embed?src=e6c8af1a915f5c549e6f0a05d01abdb67f8f78ec7f7f3c39ec5c1063e5a8ec57%40group.calendar.google.com&ctz=Europe%2FWarsaw&mode=WEEK&dates=20270111/20270118";
 
 function createCourseBookingTable(headers, cellValues, priceLines, calendarUrl, calendarTitle, calendarHeight, calendarId) {
   var table = document.createElement("table");
@@ -516,9 +516,10 @@ function displayLanguageCourse(course, level) {
           throw new Error("The course offer page is missing its booking table: " + offerPage);
         }
 
+        var groupBooking = null;
         var individualBooking = createCourseBookingTable(
           ["Course type", "Date", "60-min price", "Reservation"],
-          ["Online individual", "Upon agreement"],
+          ["Online individual", "Upon agreement. Click on 'Order' and book your first lesson from the calendar"],
           ["Price: 110zł/hr"],
           courseBookingCalendarUrl,
           "Dostępność Rodrigo",
@@ -529,18 +530,44 @@ function displayLanguageCourse(course, level) {
         individualBooking.table.after(individualBooking.calendarContainer);
 
         if (course === "Japanese" && level.slice(0, 2).toLowerCase() === "a1") {
-          var japaneseGroupBooking = createCourseBookingTable(
-            ["Class days", "Start and End date", "Course type", "Course price", "Reservation"],
-            ["Mondays & Thursdays", "11.01.2027 - 19.04.2027", "Group course"],
+          groupBooking = createCourseBookingTable(
+            ["Course type", "Class days", "Start and End date", "Course price", "Reservation"],
+            ["Group course", "11.01.2027 - 19.04.2027", "Mondays & Thursdays"],
             ["Price: 1740zł (60zł/hr)", " Class size: 6 people"],
             japaneseA1CalendarUrl,
             "Japanese A1 group course availability",
             600,
             "course-booking-calendar-japanese-a1"
           );
-          individualBooking.calendarContainer.after(japaneseGroupBooking.table);
-          japaneseGroupBooking.table.after(japaneseGroupBooking.calendarContainer);
+          individualBooking.calendarContainer.after(groupBooking.table);
+          groupBooking.table.after(groupBooking.calendarContainer);
         }
+
+        var readMoreButton = Array.from(courseContent.querySelectorAll("button")).find(function(button) {
+          return button.textContent.trim().toLowerCase() === "read more";
+        });
+        var introductionParagraph = readMoreButton && readMoreButton.closest("p");
+        var readMoreContent = Array.from(courseContent.querySelectorAll('[id^="content"]')).find(function(content) {
+          return content.style.display === "none";
+        });
+        if (!readMoreButton || !introductionParagraph || !readMoreContent) {
+          throw new Error("The course offer page is missing its introduction or Read More content: " + offerPage);
+        }
+
+        var introduction = introductionParagraph.cloneNode(true);
+        introduction.querySelectorAll("button").forEach(function(button) {
+          button.remove();
+        });
+        readMoreContent.insertBefore(introduction, readMoreContent.firstChild);
+
+        var bookingPosition = groupBooking || individualBooking;
+        var insertionPoint = introductionParagraph;
+        insertionPoint.before(individualBooking.table, individualBooking.calendarContainer);
+        if (groupBooking) {
+          insertionPoint.before(groupBooking.table, groupBooking.calendarContainer);
+        }
+        bookingPosition.calendarContainer.after(readMoreButton);
+        introductionParagraph.remove();
 
         courseContent.querySelectorAll('[id^="form-"]').forEach(function(form) {
           var formWrapper = form.closest(".responsive");
