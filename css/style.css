@@ -882,7 +882,7 @@ body.dark-mode .doc-viewer-note{
 
   header nav ul li{
     width: 100%;
-
+    float: none;
   }
   header nav ul li ul{
     position: relative;
@@ -900,7 +900,11 @@ body.dark-mode .doc-viewer-note{
 
   header nav ul li:focus-within > ul,
   header nav ul li:hover > ul{
-    display:initial;
+    display:none;
+  }
+
+  header nav ul li.is-open > ul{
+    display:block;
   }
 
   header .search-container{
@@ -1403,6 +1407,12 @@ body.dark-mode .result-incorrect {
   border-color: #784b54 !important;
   background-color: #3b272e !important;
   color: #ffd5dc !important;
+}
+
+body.dark-mode .result-incorrect > div {
+  border-color: var(--dark-border) !important;
+  background-color: var(--dark-surface-raised) !important;
+  color: var(--dark-text) !important;
 }
 
 body.dark-mode .result-correct p,

@@ -17,6 +17,39 @@ document.addEventListener("DOMContentLoaded", function() {
         menuToggle.setAttribute("aria-expanded", String(!isExpanded));
         menuToggle.setAttribute("aria-label", isExpanded ? "Open menu" : "Close menu");
         navigation.classList.toggle("is-open", !isExpanded);
+        if (isExpanded) closeOpenSubmenus(navigation);
+      });
+
+      function closeOpenSubmenus(parent) {
+        parent.querySelectorAll("li.is-open").forEach(function(item) {
+          item.classList.remove("is-open");
+          const link = Array.from(item.children).find(child => child.tagName === "A");
+          if (link) link.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      navigation.querySelectorAll("li").forEach(function(item) {
+        const link = Array.from(item.children).find(child => child.tagName === "A");
+        const hasSubmenu = Array.from(item.children).some(child => child.tagName === "UL");
+        if (link && hasSubmenu) {
+          link.setAttribute("aria-haspopup", "true");
+          link.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      navigation.addEventListener("click", function(event) {
+        const link = event.target.closest("a");
+        if (!link || !navigation.contains(link) || !window.matchMedia("(max-width: 991px)").matches) return;
+
+        const item = link.parentElement;
+        const hasSubmenu = Array.from(item.children).some(child => child.tagName === "UL");
+        if (!hasSubmenu) return;
+
+        event.preventDefault();
+        const isExpanded = !item.classList.contains("is-open");
+        if (!isExpanded) closeOpenSubmenus(item);
+        item.classList.toggle("is-open", isExpanded);
+        link.setAttribute("aria-expanded", String(isExpanded));
       });
 
       // Esto es lo que evita que pierdas las banderas o scripts internos:
