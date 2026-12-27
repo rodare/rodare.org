@@ -11,5 +11,16 @@
       "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Japo%C5%84ski%20A1"
     }
   ],
-  "pendingCourses": []
+  "pendingCourses": [
+    {
+      "title": "Spanish A1",
+      "startsOn": "2027-01-11",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 0,
+      "availablePlaces": 8,
+      "missingToConfirm": 4,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Hiszpa%C5%84ski%20A1"
+    }
+  ]
 }
