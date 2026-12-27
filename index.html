@@ -29,18 +29,115 @@
 
 <main class="wrapper">
   <div class="img-info">
- <div id="results"></div>
-    <h2>About the site</h2>
-                         <p>
-    Welcome to Rodrigo Arenas Catalán's course site.
-    This site was created to make it easier for students to approach the courses I teach. Each course has levels with exercises and tests that will be assigned as homework by the teacher throughout the class. Apart from these, each course has a book with audios that will be sent to each student before the beginning of the lessons. It also has a blog where you can access articles, notices and relevant information about the courses. To enroll in a course, simply go to "Sign-up" and choose the course that suits you best.
-    <br>Greetings,<br>
-    Rodrigo Arenas Catalán.
-    </p>
-    <div class="responsive">
-    <img class="img-me" src="images/fachada.jpg" style="width: 100%; height: auto;" alt="fachada">
-    </div>
+    <div id="results"></div>
+
+    <section class="home-hero">
+      <div class="home-hero-copy">
+        <span class="home-eyebrow">Rodare Studio · Kraków &amp; Online</span>
+        <h1>Learn languages &amp; piano with structure and calm.</h1>
+        <p class="home-lead">
+          Welcome to Rodrigo Arenas Catalán's course site. Each course features graded levels with interactive exercises and tests assigned throughout your lessons, along with a book and audio materials sent before we begin.
+          <span class="home-signature">— Rodrigo Arenas Catalán</span>
+        </p>
+        <div class="home-actions">
+          <a href="offer.html" class="btn-primary">Explore courses &amp; tours</a>
+          <a href="offer.html?course=Spanish&amp;level=diagnostic-test-spanish" class="btn-secondary">Take a diagnostic test</a>
+        </div>
+      </div>
+
+      <div class="home-media">
+        <img class="img-me" src="images/fachada.jpg" alt="Rodare Studio facade in Kraków">
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="courses-heading">
+      <div class="home-section-head">
+        <h2 id="courses-heading">Courses &amp; Activities</h2>
+        <a href="offer.html" class="home-section-link">View full offer →</a>
+      </div>
+
+      <div class="home-grid">
+        <a href="offer.html?course=Spanish&amp;level=a1" class="home-card">
+          <div>
+            <span class="home-card-tag">A1 – C2</span>
+            <h3>Spanish</h3>
+            <p>Conversation-led lessons, grammar practice, interactive games and diagnostic tests.</p>
+          </div>
+          <span class="home-card-arrow">Browse Spanish →</span>
+        </a>
+
+        <a href="offer.html?course=Japanese&amp;level=a1" class="home-card">
+          <div>
+            <span class="home-card-tag">A1 – C2 · JLPT</span>
+            <h3>Japanese</h3>
+            <p>Step-by-step progression from Nyuumon &amp; N5 to N1, online or in small groups.</p>
+          </div>
+          <span class="home-card-arrow">Browse Japanese →</span>
+        </a>
+
+        <a href="offer.html?course=English&amp;level=a1" class="home-card">
+          <div>
+            <span class="home-card-tag">A1 – C2</span>
+            <h3>English</h3>
+            <p>Tailored individual classes and level-specific exercises for fluency and accuracy.</p>
+          </div>
+          <span class="home-card-arrow">Browse English →</span>
+        </a>
+
+        <a href="offer.html?course=Piano&amp;level=beginner" class="home-card">
+          <div>
+            <span class="home-card-tag">Beginner &amp; Basic</span>
+            <h3>Piano</h3>
+            <p>Foundational technique, reading music and repertoire built at your own pace.</p>
+          </div>
+          <span class="home-card-arrow">Browse Piano →</span>
+        </a>
+
+        <a href="offer.html?place=ojcow&amp;tour=hiking-level-1" class="home-card">
+          <div>
+            <span class="home-card-tag">Kraków Outdoors</span>
+            <h3>Hiking &amp; Biking Tours</h3>
+            <p>Guided routes in Ojców and Zakrzówek combining nature, movement and conversation.</p>
+          </div>
+          <span class="home-card-arrow">Explore tours →</span>
+        </a>
+
+        <a href="blog.html" class="home-card">
+          <div>
+            <span class="home-card-tag">Stories &amp; Notes</span>
+            <h3>Blog &amp; Reading</h3>
+            <p>Short stories, course updates and curated materials to keep learning between lessons.</p>
+          </div>
+          <span class="home-card-arrow">Read the blog →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="how-heading">
+      <div class="home-section-head">
+        <h2 id="how-heading">How the courses work</h2>
+      </div>
+
+      <div class="home-steps">
+        <div class="home-step">
+          <span class="home-step-num">1</span>
+          <h3>Materials before you start</h3>
+          <p>Before the first lesson, every student receives a dedicated coursebook along with its audio recordings.</p>
+        </div>
+        <div class="home-step">
+          <span class="home-step-num">2</span>
+          <h3>Guided practice &amp; homework</h3>
+          <p>Each level includes interactive exercises, Quizlet sets and mini-tests right here on the site.</p>
+        </div>
+        <div class="home-step">
+          <span class="home-step-num">3</span>
+          <h3>Simple scheduling</h3>
+          <p>Choose your language and level in the Offer tab or check upcoming dates directly in the Calendar.</p>
+        </div>
+      </div>
+    </section>
   </div>
+</main>
 
 <!-- Botón para alternar Dark Mode -->
 <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>

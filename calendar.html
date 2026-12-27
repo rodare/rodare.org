@@ -33,10 +33,17 @@
           <p><h2>Calendar</h2></p>
           <div class="responsive2">
             <iframe src="https://calendar.google.com/calendar/embed?src=e6c8af1a915f5c549e6f0a05d01abdb67f8f78ec7f7f3c39ec5c1063e5a8ec57%40group.calendar.google.com&ctz=Europe%2FWarsaw" style="border: 0" width="800" height="600" frameborder="0" scrolling="no"></iframe>
-        </div>
+          </div>
 
-      </div>
-      </article>
+          <section class="confirmed-courses" aria-labelledby="confirmed-courses-title">
+            <h3 id="confirmed-courses-title">Confirmed courses</h3>
+            <p id="confirmed-course-status" role="status" aria-live="polite">Loading confirmed courses…</p>
+            <ul id="confirmed-course-list" class="confirmed-course-list"></ul>
+            <h3 id="pending-courses-title" class="pending-course-heading">Courses to be confirmed</h3>
+            <p id="pending-course-status" role="status" aria-live="polite">Loading courses to be confirmed…</p>
+            <ul id="pending-course-list" class="confirmed-course-list"></ul>
+          </section>
+  </article>
 </main>
     <div class="responsive">
     </div>
@@ -46,6 +53,7 @@
 
 <script src="js/main.js"></script>
 <script src="js/highlight-search.js"></script>
+<script src="js/confirmed-courses.js"></script>
 
 </body>
 </html>

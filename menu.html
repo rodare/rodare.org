@@ -2,26 +2,12 @@
     <!-- Logo con clase notranslate para que el nombre Rodare nunca se traduzca -->
     <a href="index.html" class="logo notranslate">Rodare</a>
 
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-navigation" aria-expanded="false">
-        <span class="menu-icon-line"></span>
-        <span class="menu-icon-line"></span>
-        <span class="menu-icon-line"></span>
-    </button>
-
-    <div class="translate">
-        <!-- GTranslate: https://gtranslate.io/ -->        
-        <div class="gtranslate_wrapper"></div>
-        <script>window.gtranslateSettings = {"default_language":"en","languages":["en","ja","pl","es"],"wrapper_selector":".gtranslate_wrapper","flag_size":16,"flag_style":"3d"}</script>
-        <script src="https://cdn.gtranslate.net/widgets/latest/flags.js" defer></script>
-    </div>
-    <!-- end of GTranslate-->
-
-    <nav class="dropdown" id="site-navigation">
+    <nav class="dropdown" id="site-navigation" aria-label="Main navigation">
         <ul>
           <li><a href="offer.html">Offer</a>
             <ul>
-              <li><a href="offer.html">All courses and tours</a></li>
-              <li><a href="#">spanish +</a>
+              <li><a href="offer.html">All courses &amp; tours</a></li>
+              <li><a href="#">Spanish +</a>
                 <ul>
                   <li><a href="offer.html?course=Spanish&amp;level=a1">A1</a></li>
                   <li><a href="offer.html?course=Spanish&amp;level=a2">A2</a></li>
@@ -31,7 +17,7 @@
                   <li><a href="offer.html?course=Spanish&amp;level=c2">C2</a></li>
                 </ul>
               </li>
-              <li><a href="#">japanese +</a>
+              <li><a href="#">Japanese +</a>
                 <ul>
                   <li><a href="offer.html?course=Japanese&amp;level=a1">A1</a></li>
                   <li><a href="offer.html?course=Japanese&amp;level=a2">A2</a></li>
@@ -41,7 +27,7 @@
                   <li><a href="offer.html?course=Japanese&amp;level=c2">C2</a></li>
                 </ul>
               </li>
-              <li><a href="#">english +</a>
+              <li><a href="#">English +</a>
                 <ul>
                   <li><a href="offer.html?course=English&amp;level=a1">A1</a></li>
                   <li><a href="offer.html?course=English&amp;level=a2">A2</a></li>
@@ -51,13 +37,13 @@
                   <li><a href="offer.html?course=English&amp;level=c2">C2</a></li>
                 </ul>
               </li>
-              <li><a href="#">piano +</a>
+              <li><a href="#">Piano +</a>
                 <ul>
-                  <li><a href="offer.html?course=Piano&amp;level=beginner">beginner</a></li>
-                  <li><a href="offer.html?course=Piano&amp;level=basic">basic</a></li>
+                  <li><a href="offer.html?course=Piano&amp;level=beginner">Beginner</a></li>
+                  <li><a href="offer.html?course=Piano&amp;level=basic">Basic</a></li>
                 </ul>
               </li>
-              <li><a href="#">tours +</a>
+              <li><a href="#">Tours +</a>
                 <ul>
                   <li><a href="#">Ojców +</a>
                     <ul>
@@ -86,10 +72,23 @@
         </ul>
     </nav>
 
-    <div class="search-container">         
-        <input type="search" id="searchBox" class="notranslate" translate="no" data-site-search="suggestions" aria-label="Search this website" aria-controls="siteSearchResults" aria-expanded="false" autocomplete="off" placeholder="Search this website...">
+    <div class="search-container">
+        <input type="search" id="searchBox" class="notranslate" translate="no" data-site-search="suggestions" aria-label="Search this website" aria-controls="siteSearchResults" aria-expanded="false" autocomplete="off" placeholder="Search...">
         <div id="siteSearchResults" class="site-search-results" role="region" aria-label="Search suggestions" hidden></div>
     </div>
+
+    <div class="translate">
+        <!-- GTranslate: https://gtranslate.io/ -->
+        <div class="gtranslate_wrapper"></div>
+        <script>window.gtranslateSettings = {"default_language":"en","languages":["en","ja","pl","es"],"wrapper_selector":".gtranslate_wrapper","flag_size":16,"flag_style":"3d"}</script>
+        <script src="https://cdn.gtranslate.net/widgets/latest/flags.js" defer></script>
+    </div>
+
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-navigation" aria-expanded="false">
+        <span class="menu-icon-line"></span>
+        <span class="menu-icon-line"></span>
+        <span class="menu-icon-line"></span>
+    </button>
 
     <script src="/js/breadcrumbs.js"></script>
     <script src="js/site-search.js"></script>

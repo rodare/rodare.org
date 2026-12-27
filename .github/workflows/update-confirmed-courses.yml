@@ -1,0 +1,37 @@
+name: Update group course availability
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-confirmed-courses
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Read public calendar signup details
+        run: python generate_confirmed_courses.py
+      - name: Commit changed course availability
+        run: |
+          git add confirmed-courses.json
+          if git diff --cached --quiet -- confirmed-courses.json; then
+            echo "Course availability is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update group course availability"
+          git push origin HEAD:gh-pages
