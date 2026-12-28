@@ -16,7 +16,7 @@ For the workflow to commit its generated index, allow GitHub Actions to write to
 
 ## Group course availability
 
-The hourly `Update group course availability` workflow reads signup details from the public Google Calendar and updates `confirmed-courses.json` for the Calendar page. It separates groups that have met their minimum from those that still need students, and shows a signup link only when places remain. Event descriptions need `Min participants` and `Max participants` lines, a signup count such as `✅ Zapisani (4/8)`, and an HTTPS signup link after the ticket/signup label. The generated file contains seat counts and signup links, not student names. You can also refresh it locally with:
+The hourly `Update group course availability` workflow reads the calendar source IDs directly from the Google Calendar embed in `calendar.html`, fetches their public feeds, and updates `confirmed-courses.json`. New calendars added to that embed are included automatically. The generated data drives the confirmed/pending lists and the group-course tables on the Offer page, including each class schedule, dates, capacity, calendar, and signup link. Event descriptions need `Min participants` and `Max participants` lines, a signup count such as `✅ Zapisani (4/8)`, and an HTTPS signup link after the ticket/signup label. The generated file contains seat counts and signup links, not student names. You can also refresh it locally with:
 
 ```sh
 python3 generate_confirmed_courses.py

@@ -386,9 +386,8 @@ function getCourseOfferPage(course, level) {
 }
 
 var courseBookingCalendarUrl = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0X-OClzhghuFtnUBo5BUVGjqcXLqfepU37dpRHVpPQsou2i0pjJe0G1sICSCCQ7U7twmr9g4Lo?gv=true";
-var japaneseA1CalendarUrl = "https://calendar.google.com/calendar/embed?src=e6c8af1a915f5c549e6f0a05d01abdb67f8f78ec7f7f3c39ec5c1063e5a8ec57%40group.calendar.google.com&ctz=Europe%2FWarsaw&mode=WEEK&dates=20270111/20270118";
 
-function createCourseBookingTable(headers, cellValues, priceLines, calendarUrl, calendarTitle, calendarHeight, calendarId) {
+function createCourseBookingTable(headers, cellValues, detailLines, calendarUrl, calendarTitle, calendarHeight, calendarId, signupUrl) {
   var table = document.createElement("table");
   table.className = "course-order-table";
   var headerRow = table.createTHead().insertRow();
@@ -406,7 +405,7 @@ function createCourseBookingTable(headers, cellValues, priceLines, calendarUrl, 
 
   var priceCell = row.insertCell();
   var priceList = document.createElement("ul");
-  priceLines.forEach(function(line) {
+  detailLines.forEach(function(line) {
     var item = document.createElement("li");
     item.textContent = line;
     priceList.appendChild(item);
@@ -421,6 +420,14 @@ function createCourseBookingTable(headers, cellValues, priceLines, calendarUrl, 
   orderButton.setAttribute("aria-controls", calendarId);
   orderButton.setAttribute("aria-expanded", "false");
   reservationCell.appendChild(orderButton);
+  if (signupUrl) {
+    var signupLink = document.createElement("a");
+    signupLink.href = signupUrl;
+    signupLink.target = "_blank";
+    signupLink.rel = "noopener noreferrer";
+    signupLink.textContent = "Join this course";
+    reservationCell.appendChild(signupLink);
+  }
 
   var calendarContainer = document.createElement("div");
   calendarContainer.id = calendarId;
@@ -453,6 +460,107 @@ function createCourseBookingTable(headers, cellValues, priceLines, calendarUrl, 
   });
 
   return { table: table, calendarContainer: calendarContainer };
+}
+
+function formatGroupCourseDate(value) {
+  var date = new Date(value + "T00:00:00Z");
+  if (Number.isNaN(date.getTime())) {
+    throw new Error("A group course has an invalid date.");
+  }
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(date);
+}
+
+function createGroupCourseBooking(course, index) {
+  if (!course.calendarId || !Array.isArray(course.classDays) || !course.startsOn || !course.endsOn) {
+    throw new Error("A group course is missing its calendar schedule.");
+  }
+
+  var signupUrl = null;
+  if (course.availablePlaces > 0) {
+    if (typeof course.signupUrl !== "string") {
+      throw new Error("A group course with available places is missing its signup URL.");
+    }
+    signupUrl = new URL(course.signupUrl, window.location.href);
+    if (signupUrl.protocol !== "https:") {
+      throw new Error("A group course has an invalid signup URL.");
+    }
+  }
+
+  var calendarUrl = new URL("https://calendar.google.com/calendar/embed");
+  calendarUrl.searchParams.set("mode", "WEEK");
+  calendarUrl.searchParams.set("ctz", "Europe/Warsaw");
+  calendarUrl.searchParams.set("src", course.calendarId);
+
+  var startDate = new Date(course.startsOn + "T00:00:00Z");
+  var endDate = new Date(startDate);
+  endDate.setUTCDate(endDate.getUTCDate() + 7);
+  function formatCalendarDate(date) {
+    return date.toISOString().slice(0, 10).replace(/-/g, "");
+  }
+  calendarUrl.searchParams.set(
+    "dates",
+    formatCalendarDate(startDate) + "/" + formatCalendarDate(endDate)
+  );
+
+  var calendarId = "course-booking-calendar-" +
+    course.calendarId.replace(/[^a-z0-9-]/gi, "-") + "-" + index;
+  return createCourseBookingTable(
+    ["Course type", "Class days", "Time (Warsaw)", "Start and End date", "Class capacity", "Reservation"],
+    [
+      "Group course",
+      course.classDays.join(" & "),
+      course.startTime || "See calendar",
+      formatGroupCourseDate(course.startsOn) + " - " + formatGroupCourseDate(course.endsOn)
+    ],
+    [
+      "Minimum: " + course.minimumStudents + " students",
+      "Maximum: " + course.maximumStudents + " students",
+      "Currently enrolled: " + course.enrolledStudents,
+      "Available places: " + course.availablePlaces
+    ],
+    calendarUrl.href,
+    course.title + " group course availability",
+    600,
+    calendarId,
+    signupUrl ? signupUrl.href : null
+  );
+}
+
+function loadGroupCourseAvailability() {
+  return fetch("confirmed-courses.json", { cache: "no-store" })
+    .then(function(response) {
+      if (!response.ok) {
+        throw new Error("Unable to load group course availability: " + response.status);
+      }
+      return response.json();
+    })
+    .then(function(data) {
+      if (!data ||
+        !Array.isArray(data.confirmedCourses) ||
+        !Array.isArray(data.pendingCourses)) {
+        throw new Error("The group course availability data is invalid.");
+      }
+      var courses = data.confirmedCourses.concat(data.pendingCourses);
+      if (!courses.every(function(course) {
+        return course &&
+          typeof course.calendarId === "string" &&
+          Array.isArray(course.classDays) &&
+          typeof course.startsOn === "string" &&
+          typeof course.endsOn === "string";
+      })) {
+        throw new Error("The group course schedule data is invalid.");
+      }
+      return { courses: courses, unavailable: false };
+    })
+    .catch(function(error) {
+      console.error("Error loading group course availability:", error);
+      return { courses: [], unavailable: true };
+    });
 }
 
 function clearLanguageCourseContent() {
@@ -505,6 +613,7 @@ function displayLanguageCourse(course, level) {
   container.textContent = "Loading course content...";
 
   var offerPage = getCourseOfferPage(course, level);
+  var isLanguageCourse = ["English", "Spanish", "Japanese"].indexOf(course) !== -1;
   var courseRequest = fetch(coursePage).then(function(response) {
     if (!response.ok) {
       throw new Error("Unable to load " + coursePage + ": " + response.status);
@@ -517,8 +626,11 @@ function displayLanguageCourse(course, level) {
     }
     return response.text();
   }) : Promise.resolve(null);
+  var availabilityRequest = isLanguageCourse
+    ? loadGroupCourseAvailability()
+    : Promise.resolve({ courses: [], unavailable: false });
 
-  Promise.all([courseRequest, offerRequest])
+  Promise.all([courseRequest, offerRequest, availabilityRequest])
     .then(function(pages) {
       if (requestId !== languageCourseRequestId) return;
 
@@ -541,16 +653,10 @@ function displayLanguageCourse(course, level) {
       courseContent.querySelectorAll("#results, .course-selection, h1").forEach(function(element) {
         element.remove();
       });
-      var bookingTable = null;
-      if (offerArticle) {
-        var sourceOrderButton = courseContent.querySelector("#order");
-        bookingTable = sourceOrderButton && sourceOrderButton.closest("table");
-        if (!bookingTable) {
-          throw new Error("The course offer page is missing its booking table: " + offerPage);
-        }
-
-        var groupBooking = null;
-        var individualBooking = createCourseBookingTable(
+      var individualBooking = null;
+      var groupBookings = [];
+      if (isLanguageCourse) {
+        individualBooking = createCourseBookingTable(
           ["Course type", "Date", "60-min price", "Reservation"],
           ["Online individual", "Upon agreement. Click on 'Order' and book your first lesson from the calendar"],
           ["Price: 110zł/hr"],
@@ -559,22 +665,21 @@ function displayLanguageCourse(course, level) {
           760,
           "course-booking-calendar-individual"
         );
-        bookingTable.replaceWith(individualBooking.table);
-        individualBooking.table.after(individualBooking.calendarContainer);
+        groupBookings = pages[2].courses.filter(function(groupCourse) {
+          return groupCourse.language === course &&
+            groupCourse.level === level.slice(0, 2).toUpperCase();
+        }).map(function(groupCourse, index) {
+          return createGroupCourseBooking(groupCourse, index);
+        });
+      }
 
-        if (course === "Japanese" && level.slice(0, 2).toLowerCase() === "a1") {
-          groupBooking = createCourseBookingTable(
-            ["Course type", "Class days", "Start and End date", "Course price", "Reservation"],
-            ["Group course", "11.01.2027 - 19.04.2027", "Mondays & Thursdays"],
-            ["Price: 1740zł (60zł/hr)", " Class size: 6 people"],
-            japaneseA1CalendarUrl,
-            "Japanese A1 group course availability",
-            600,
-            "course-booking-calendar-japanese-a1"
-          );
-          individualBooking.calendarContainer.after(groupBooking.table);
-          groupBooking.table.after(groupBooking.calendarContainer);
+      if (offerArticle) {
+        var sourceOrderButton = courseContent.querySelector("#order");
+        var bookingTable = sourceOrderButton && sourceOrderButton.closest("table");
+        if (!bookingTable) {
+          throw new Error("The course offer page is missing its booking table: " + offerPage);
         }
+        bookingTable.replaceWith(individualBooking.table);
 
         var readMoreButton = Array.from(courseContent.querySelectorAll("button")).find(function(button) {
           return button.textContent.trim().toLowerCase() === "read more";
@@ -593,13 +698,21 @@ function displayLanguageCourse(course, level) {
         });
         readMoreContent.insertBefore(introduction, readMoreContent.firstChild);
 
-        var bookingPosition = groupBooking || individualBooking;
-        var insertionPoint = introductionParagraph;
-        insertionPoint.before(individualBooking.table, individualBooking.calendarContainer);
-        if (groupBooking) {
-          insertionPoint.before(groupBooking.table, groupBooking.calendarContainer);
+        var bookingElements = [individualBooking.table, individualBooking.calendarContainer];
+        groupBookings.forEach(function(groupBooking) {
+          bookingElements.push(groupBooking.table, groupBooking.calendarContainer);
+        });
+        if (pages[2].unavailable) {
+          var availabilityMessage = document.createElement("p");
+          availabilityMessage.setAttribute("role", "status");
+          availabilityMessage.textContent = "Group course availability is temporarily unavailable.";
+          bookingElements.push(availabilityMessage);
         }
-        bookingPosition.calendarContainer.after(readMoreButton);
+        introductionParagraph.before.apply(introductionParagraph, bookingElements);
+        var lastCalendar = groupBookings.length
+          ? groupBookings[groupBookings.length - 1]
+          : individualBooking;
+        lastCalendar.calendarContainer.after(readMoreButton);
         introductionParagraph.remove();
 
         courseContent.querySelectorAll('[id^="form-"]').forEach(function(form) {
@@ -610,6 +723,24 @@ function displayLanguageCourse(course, level) {
             form.remove();
           }
         });
+      } else if (isLanguageCourse) {
+        var languageBookingElements = [individualBooking.table, individualBooking.calendarContainer];
+        groupBookings.forEach(function(groupBooking) {
+          languageBookingElements.push(groupBooking.table, groupBooking.calendarContainer);
+        });
+        if (pages[2].unavailable) {
+          var groupAvailabilityMessage = document.createElement("p");
+          groupAvailabilityMessage.setAttribute("role", "status");
+          groupAvailabilityMessage.textContent = "Group course availability is temporarily unavailable.";
+          languageBookingElements.push(groupAvailabilityMessage);
+        }
+
+        var courseIntroduction = courseContent.querySelector("p");
+        if (courseIntroduction) {
+          courseIntroduction.before.apply(courseIntroduction, languageBookingElements);
+        } else {
+          courseContent.append.apply(courseContent, languageBookingElements);
+        }
       }
 
       if (offerArticle) {

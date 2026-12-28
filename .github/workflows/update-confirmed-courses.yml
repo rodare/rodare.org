@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Read public calendar signup details
+      - name: Read signup details from public calendars
         run: python generate_confirmed_courses.py
       - name: Commit changed course availability
         run: |

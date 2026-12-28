@@ -194,10 +194,10 @@ else if(a==="Stationary" && b==="Beginner"){
 location.replace("beginner2.html")
 }
 
-else if(a==="Online" && b==="Intermediate"){
+else if(a==="Online" && b==="Basic"){
 location.replace("basic.html")
 }
-else if(a==="Stationary" && b==="Intermediate"){
+else if(a==="Stationary" && b==="Basic"){
 location.replace("basic2.html")
 }
 

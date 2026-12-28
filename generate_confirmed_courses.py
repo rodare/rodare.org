@@ -4,15 +4,10 @@ import re
 from datetime import datetime, timezone, date
 from html import unescape
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import Request, urlopen
 
 
-CALENDAR_URL = (
-    "https://calendar.google.com/calendar/ical/"
-    "e6c8af1a915f5c549e6f0a05d01abdb67f8f78ec7f7f3c39ec5c1063e5a8ec57"
-    "%40group.calendar.google.com/public/basic.ics"
-)
 OUTPUT_PATH = Path(__file__).with_name("confirmed-courses.json")
 COURSE_NAME_TRANSLATIONS = {
     "angielski": "English",
@@ -132,11 +127,78 @@ def translate_course_title(title):
     return translated + match.group(2) if translated else title.strip()
 
 
-def extract_course_availability(content, today=None):
+def parse_course_schedule(event, start_date):
+    recurrence = event.get("RRULE", "")
+    byday_match = re.search(r"(?:^|;)BYDAY=([^;]+)", recurrence, re.IGNORECASE)
+    weekdays = {
+        "MO": "Monday",
+        "TU": "Tuesday",
+        "WE": "Wednesday",
+        "TH": "Thursday",
+        "FR": "Friday",
+        "SA": "Saturday",
+        "SU": "Sunday",
+    }
+    if byday_match:
+        class_days = [
+            weekdays[day]
+            for day in byday_match.group(1).upper().split(",")
+            if day in weekdays
+        ]
+    else:
+        class_days = [start_date.strftime("%A")]
+    if not class_days:
+        class_days = [start_date.strftime("%A")]
+
+    start_time_match = re.search(r"T(\d{2})(\d{2})\d{2}Z?$", event.get("DTSTART", ""))
+    until_match = re.search(r"(?:^|;)UNTIL=(\d{8})", recurrence)
+    end_date = parse_ical_date(until_match.group(1)) if until_match else start_date
+    title_match = re.match(
+        r"^(English|Spanish|Japanese)\s+([A-C]\d)\b",
+        translate_course_title(event.get("SUMMARY", "").strip()),
+        re.IGNORECASE,
+    )
+
+    return {
+        "language": title_match.group(1).title() if title_match else None,
+        "level": title_match.group(2).upper() if title_match else None,
+        "endsOn": end_date.isoformat(),
+        "classDays": class_days,
+        "startTime": (
+            f"{start_time_match.group(1)}:{start_time_match.group(2)}"
+            if start_time_match else None
+        ),
+    }
+
+
+def get_calendar_feed_urls():
+    calendar_html = Path(__file__).with_name("calendar.html").read_text(encoding="utf-8")
+    embed_match = re.search(
+        r'<iframe\b[^>]*\bsrc=["\'](https://calendar\.google\.com/calendar/embed\?[^"\']+)["\']',
+        calendar_html,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not embed_match:
+        raise ValueError("No Google Calendar embed URL found in calendar.html")
+
+    embed_url = unescape(embed_match.group(1))
+    calendar_ids = list(dict.fromkeys(parse_qs(urlparse(embed_url).query).get("src", [])))
+    if not calendar_ids:
+        raise ValueError("The Google Calendar embed URL has no calendar sources")
+
+    return tuple(
+        "https://calendar.google.com/calendar/ical/"
+        + quote(calendar_id, safe="")
+        + "/public/basic.ics"
+        for calendar_id in calendar_ids
+    )
+
+
+def extract_course_availability(content, today=None, calendar_id=None, seen_events=None):
     today = today or datetime.now(timezone.utc).date()
     confirmed_courses = []
     pending_courses = []
-    seen_courses = set()
+    seen_events = seen_events if seen_events is not None else set()
 
     for event in parse_ical_events(content):
         title = event.get("SUMMARY", "").strip()
@@ -161,10 +223,10 @@ def extract_course_availability(content, today=None):
         if enrolled < maximum and not signup_url:
             raise ValueError(f"{title} has available seats but no signup link")
 
-        course_key = event.get("UID") or (title.casefold(), start_date.isoformat(), signup_url)
-        if course_key in seen_courses:
+        course_key = event.get("UID") or (calendar_id, title.casefold(), start_date.isoformat(), signup_url)
+        if course_key in seen_events:
             continue
-        seen_courses.add(course_key)
+        seen_events.add(course_key)
         course = {
             "title": translate_course_title(title),
             "startsOn": start_date.isoformat(),
@@ -175,6 +237,9 @@ def extract_course_availability(content, today=None):
             "missingToConfirm": max(minimum - enrolled, 0),
             "signupUrl": signup_url,
         }
+        course.update(parse_course_schedule(event, start_date))
+        if calendar_id:
+            course["calendarId"] = calendar_id
         if enrolled >= minimum:
             confirmed_courses.append(course)
         else:
@@ -186,11 +251,22 @@ def extract_course_availability(content, today=None):
 
 
 def main():
-    request = Request(CALENDAR_URL, headers={"User-Agent": "rodare-confirmed-courses/1.0"})
-    with urlopen(request, timeout=30) as response:
-        content = response.read().decode("utf-8")
+    data = {"confirmedCourses": [], "pendingCourses": []}
+    seen_events = set()
+    for calendar_url in get_calendar_feed_urls():
+        request = Request(calendar_url, headers={"User-Agent": "rodare-confirmed-courses/1.0"})
+        with urlopen(request, timeout=30) as response:
+            content = response.read().decode("utf-8")
+        path_parts = urlparse(calendar_url).path.strip("/").split("/")
+        if len(path_parts) < 5 or path_parts[0:2] != ["calendar", "ical"]:
+            raise ValueError(f"Unexpected public calendar feed URL: {calendar_url}")
+        calendar_id = unquote(path_parts[2])
+        calendar_data = extract_course_availability(content, calendar_id=calendar_id, seen_events=seen_events)
+        for category in data:
+            data[category].extend(calendar_data[category])
 
-    data = extract_course_availability(content)
+    for courses in data.values():
+        courses.sort(key=lambda course: (course["startsOn"], course["title"].casefold()))
     OUTPUT_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         "Wrote "

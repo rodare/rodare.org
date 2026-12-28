@@ -8,8 +8,151 @@
       "enrolledStudents": 4,
       "availablePlaces": 4,
       "missingToConfirm": 0,
-      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Japo%C5%84ski%20A1"
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Japo%C5%84ski%20A1",
+      "language": "Japanese",
+      "level": "A1",
+      "endsOn": "2027-04-19",
+      "classDays": [
+        "Monday",
+        "Wednesday"
+      ],
+      "startTime": "16:00",
+      "calendarId": "e6c8af1a915f5c549e6f0a05d01abdb67f8f78ec7f7f3c39ec5c1063e5a8ec57@group.calendar.google.com"
     }
   ],
-  "pendingCourses": []
+  "pendingCourses": [
+    {
+      "title": "Spanish A1",
+      "startsOn": "2027-01-11",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 0,
+      "availablePlaces": 8,
+      "missingToConfirm": 4,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Hiszpa%C5%84ski%20A1",
+      "language": "Spanish",
+      "level": "A1",
+      "endsOn": "2027-04-19",
+      "classDays": [
+        "Monday",
+        "Wednesday"
+      ],
+      "startTime": "18:00",
+      "calendarId": "1de92e73a92475b0018be1f3477e71cf10ad420dedfcc657c58b820652f1d138@group.calendar.google.com"
+    },
+    {
+      "title": "Spanish A2",
+      "startsOn": "2027-01-11",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 1,
+      "availablePlaces": 7,
+      "missingToConfirm": 3,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Hiszpa%C5%84ski%20A2",
+      "language": "Spanish",
+      "level": "A2",
+      "endsOn": "2027-04-19",
+      "classDays": [
+        "Monday",
+        "Wednesday"
+      ],
+      "startTime": "17:00",
+      "calendarId": "5b418677c2dbc39a1570345478ef37cbcd67fa75182731fff3678d39cb605b53@group.calendar.google.com"
+    },
+    {
+      "title": "Spanish B1",
+      "startsOn": "2027-01-11",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 0,
+      "availablePlaces": 8,
+      "missingToConfirm": 4,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Hiszpa%C5%84ski%20B1",
+      "language": "Spanish",
+      "level": "B1",
+      "endsOn": "2027-04-19",
+      "classDays": [
+        "Monday",
+        "Wednesday"
+      ],
+      "startTime": "19:00",
+      "calendarId": "c712cc9cdcaf79b6db1f1dc34ca361a3ca0d3cc9d1f035a960d1d7debff8b3a4@group.calendar.google.com"
+    },
+    {
+      "title": "English B1",
+      "startsOn": "2027-01-12",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 0,
+      "availablePlaces": 8,
+      "missingToConfirm": 4,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Angielski%20B1",
+      "language": "English",
+      "level": "B1",
+      "endsOn": "2027-04-20",
+      "classDays": [
+        "Tuesday",
+        "Thursday"
+      ],
+      "startTime": "18:00",
+      "calendarId": "8dabb24f3ef8f7d59b0e87ec6ff746ebd54779072bbb01228f2d4c2f9ec5e8d5@group.calendar.google.com"
+    },
+    {
+      "title": "English B2",
+      "startsOn": "2027-01-12",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 0,
+      "availablePlaces": 8,
+      "missingToConfirm": 4,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Angielski%20B2",
+      "language": "English",
+      "level": "B2",
+      "endsOn": "2027-04-20",
+      "classDays": [
+        "Tuesday",
+        "Thursday"
+      ],
+      "startTime": "19:00",
+      "calendarId": "2691915aae318f91bc9de7e92420c73ae058c5feea42260ac28ee37ccdde8b3c@group.calendar.google.com"
+    },
+    {
+      "title": "Japanese A2",
+      "startsOn": "2027-01-12",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 0,
+      "availablePlaces": 8,
+      "missingToConfirm": 4,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Japo%C5%84ski%20A2",
+      "language": "Japanese",
+      "level": "A2",
+      "endsOn": "2027-04-20",
+      "classDays": [
+        "Tuesday",
+        "Thursday"
+      ],
+      "startTime": "16:00",
+      "calendarId": "eb10f508de4c3a54f2314f84516d79c1db98a585684fbaef9ed6c2de00d5652a@group.calendar.google.com"
+    },
+    {
+      "title": "Spanish B2",
+      "startsOn": "2027-01-12",
+      "minimumStudents": 4,
+      "maximumStudents": 8,
+      "enrolledStudents": 0,
+      "availablePlaces": 8,
+      "missingToConfirm": 4,
+      "signupUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfRubCKmMAbU6dVLEl4nFZSz1pVB_wcZAcWKyf8mbULvzud_g/viewform?usp=pp_url&entry.1322279113=Hiszpa%C5%84ski%20B2",
+      "language": "Spanish",
+      "level": "B2",
+      "endsOn": "2027-04-20",
+      "classDays": [
+        "Tuesday",
+        "Thursday"
+      ],
+      "startTime": "17:00",
+      "calendarId": "7b2956e90932ce4f6961c95780c5f4945633131b6004fc2f9c68f7e9d9651c84@group.calendar.google.com"
+    }
+  ]
 }

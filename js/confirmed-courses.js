@@ -35,6 +35,31 @@
       (course.availablePlaces === 0 || typeof course.signupUrl === "string");
   }
 
+  function setCalendarToFirstCourse(data) {
+    var calendar = document.getElementById("course-calendar");
+    var courses = data.confirmedCourses.concat(data.pendingCourses);
+    if (!calendar || courses.length === 0) return;
+
+    var firstCourse = courses.reduce(function(first, course) {
+      return course.startsOn < first.startsOn ? course : first;
+    });
+    formatStartDate(firstCourse.startsOn);
+
+    var startDate = new Date(firstCourse.startsOn + "T00:00:00Z");
+    var endDate = new Date(startDate);
+    endDate.setUTCDate(endDate.getUTCDate() + 7);
+    function formatCalendarDate(date) {
+      return date.toISOString().slice(0, 10).replace(/-/g, "");
+    }
+
+    var calendarUrl = new URL(calendar.src, window.location.href);
+    calendarUrl.searchParams.set(
+      "dates",
+      formatCalendarDate(startDate) + "/" + formatCalendarDate(endDate)
+    );
+    calendar.src = calendarUrl.href;
+  }
+
   function renderCourses(courses, status, list, emptyMessage, pending) {
     list.replaceChildren();
     if (courses.length === 0) {
@@ -108,6 +133,7 @@
         })) {
         throw new Error("The group course availability data is invalid.");
       }
+      setCalendarToFirstCourse(data);
       renderCourses(
         data.confirmedCourses,
         confirmedStatus,
